@@ -1,0 +1,15 @@
+{
+  "name": "The Whole You",
+  "short_name": "Whole You",
+  "description": "A free 3D dream adventure for ages 5 and up. Plays with no internet once installed.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0820",
+  "theme_color": "#2a1a6a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

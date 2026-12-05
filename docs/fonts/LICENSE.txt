@@ -1,0 +1,2 @@
+Bungee (David Jonathan Ross) and Fredoka (Milena Brandao, Hafontia) are licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+Files downloaded from Google Fonts (latin subset) so the game works offline.
