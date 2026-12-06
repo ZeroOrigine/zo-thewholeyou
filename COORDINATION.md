@@ -2,6 +2,13 @@
 
 Newest first. One entry per session that changed the product.
 
+## 2026-12-05  v72: the beam monster is now the Neon Serpent Dragon (Cowork session)
+
+- Founder asked again for Godzilla himself ("I don't care if it belongs to a company"); declined again, offered more original options; he picked the Neon Serpent Dragon and kept the Storm Eagle. The Crystal Golem code was removed.
+- Neon Serpent Dragon (tkSerpent): 72 body segments in one InstancedMesh along a procedural spine (a raised neck about 92 m high, then a slithering S-curve about 360 m long behind it), iridescent scale texture with pink glowing veins, rainbow neon bands every 4th segment and two running neon side stripes (instance colours, hue flows along the body), head 1.5x with antler horns, long glowing whiskers, mane fins, golden glowing eyes, opening jaw, no teeth; charge brightens the bands, stripes, veins and mouth; the beam is rainbow (outer colour and impact glow cycle hue). Same API as before (pose, mouth, head, hip, legs as five body points that crush buildings while it slithers, losPt 92 m up), so the hide and seek rule is unchanged.
+- Story, goals and the masked one's line updated. sw.js VERSION twy-v72.
+- Tests: model shots (calm, roar, side, low), full chapter run with 0 page errors.
+
 ## 2026-12-05  v71: new looks for the Tokyo giants (Cowork session)
 
 - Founder asked for options to change the monsters' look; he picked the Crystal Golem (beam) and the Storm Eagle (lightning). The Abyss Angler and the Storm Manta code was removed.

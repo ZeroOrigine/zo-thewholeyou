@@ -1,6 +1,6 @@
 /* The Whole You: offline play. Saves the whole game on this device the first time it is opened, then plays with no internet.
    Bump VERSION on every release so the new files replace the old ones. */
-const VERSION = 'twy-v71';
+const VERSION = 'twy-v72';
 const FILES = [
   './',
   'index.html',
