@@ -2,6 +2,14 @@
 
 Newest first. One entry per session that changed the product.
 
+## 2026-12-05  v71: new looks for the Tokyo giants (Cowork session)
+
+- Founder asked for options to change the monsters' look; he picked the Crystal Golem (beam) and the Storm Eagle (lightning). The Abyss Angler and the Storm Manta code was removed.
+- Crystal Golem (tkGolem): a walking giant made of rubble chunks (stone with purple glowing veins), whole building blocks with lit windows, steel beams, purple crystal clusters on shoulders, arms, knees and head (not a row along the back), a glowing heart in the chest, glowing eye slits, a stone jaw (no teeth); walk cycle, roar with fists raised, charge lights the veins, crystals, heart and mouth; purple crystal beam from the mouth. Same API as before (pose, mouth, head, legs with foot positions for stomps, losPt), so the hide and seek rule is unchanged.
+- Storm Eagle (tkEagle): a giant bird of storm clouds, feather wings on shoulder and elbow pivots with lightning veins, glowing eyes, beak, tail fan, soft cloud puffs; lightning comes from the wing tips.
+- Story, goals and the masked one's line updated. sw.js VERSION twy-v71.
+- Tests: model shots (calm, roar, side, low; eagle two views), full chapter run 0 page errors, LOS check behind a bus with the golem: HIDDEN, beam hit the bus.
+
 ## 2026-12-05  v70: chapter 73 Titans of Tokyo (Cowork session)
 
 - Founder idea: teleport to Tokyo; two giant monsters taller than the buildings; one fires a beam from its mouth (glows while charging, then an alpha roar), one throws lightning that misses; buildings fall; hide and seek. He asked for Godzilla and Ghidorah "just like them"; declined (studio characters), he picked two ORIGINAL monsters: the Abyss Angler (beam) and the Storm Manta (lightning). Later rulings: skin covered in glowing veins like a picture he sent (no dorsal plates, our own teal-blue), teeth must NOT glow, teeth smaller and less scary.
