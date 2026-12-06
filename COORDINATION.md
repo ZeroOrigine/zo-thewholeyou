@@ -2,6 +2,18 @@
 
 Newest first. One entry per session that changed the product.
 
+## 2026-12-05  v70: chapter 73 Titans of Tokyo (Cowork session)
+
+- Founder idea: teleport to Tokyo; two giant monsters taller than the buildings; one fires a beam from its mouth (glows while charging, then an alpha roar), one throws lightning that misses; buildings fall; hide and seek. He asked for Godzilla and Ghidorah "just like them"; declined (studio characters), he picked two ORIGINAL monsters: the Abyss Angler (beam) and the Storm Manta (lightning). Later rulings: skin covered in glowing veins like a picture he sent (no dorsal plates, our own teal-blue), teeth must NOT glow, teeth smaller and less scary.
+- World `tokyo` (buildTokyo, updTokyo, tk*): a 440 m avenue with cross streets every 40 m, front rows of buildings with neon signs and screens, back rows, a row near the bay, far skyline, radio tower, bay, cars, lamps, vending machines, two cloud decks, barricades and side walls.
+- Abyss Angler (tkAngler): deep-sea head with a huge underbite, needle teeth (not glowing), glowing eyes, lure with a light, barnacles, fins, tail, four long legs solved with two-joint IK every frame; skin: rough scales plus a vein emissive map that blazes while charging; charge pulls light particles into the mouth and casts god rays; tkRoar layered roar; beam = core + outer cylinder, impact glow and light.
+- Storm Manta (tkManta): grid-built wing body with a vertex-shader flap, lightning veins, cephalic lobes, tail; circles in the clouds; lightning bolts are jagged tubes from a wing tip with a 0.95 s ground warning ring, always miss you (moved 4.6 m away if you stand on the mark), fling cars, scorch the road, flash the clouds.
+- Hide and seek rule (tkBlock): line of sight from a fixed point on the monster's head to your eyes (0.9 m); buildings and the street cover (buses, container trucks, rubble piles, every 19 to 25 m) block it; indicator in the objective line (IT SEES YOU / HIDDEN). Charge 3.2 s, roar 1.5 s, fire; only starts when the head is more than 120 m away. Exposed: lose a heart; hidden: the beam hits the cover (buildings collapse, covers stay).
+- The Angler walks across the far end of the avenue about 205 m ahead (in view), crushing buildings within 26 m of each foot that are more than 95 m from you; stomp collapses ahead every 13 to 19 s; checkpoints at every crossing.
+- Intro (26 s, letterbox): red rift drop, empty Tokyo, the Angler rises from the bay and roars, the Manta glides down with lightning, the masked one's lines, Zero's portal message. End (14.6 s): the Angler behind the portal roars and charges, lightning, you jump in, the beam blows up the portal, YOU ESCAPED TOKYO, +250 coins.
+- Engine: per-level `L.lookLift` lifts the follow camera's look point (Tokyo uses 2.2, 5 while charging). sw.js VERSION twy-v70.
+- Tests (SwiftShader): intro, gameplay, forced charge behind a truck (HIDDEN, beam hit the cover), forced charge in the open (SEEN, hit), forced lightning, end cine, result screen; 0 page errors; LOS unit test in node (behind 0.9 m and 3 m hidden, 6 m seen, open seen, around a corner hidden); chapter card in the menu.
+
 ## 2026-12-05  v69: offline game, smooth play, no more glitches (Cowork session)
 
 - Founder: why is it so glitchy; make it an offline game, not an online game. He picked: all four glitch kinds (slow or jerky, picture jumps, characters wrong, slow to start); devices Mac laptop, iPad, phone; offline = install once, then no internet.
