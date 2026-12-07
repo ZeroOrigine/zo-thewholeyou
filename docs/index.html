@@ -1193,8 +1193,8 @@ const CH=[
   story:"You freed Doom, but the hotel has a guard. A raging Pumpkin Beast smashes through the walls, door after door. Run down the hall, stay away from the glowing doors, and reach the lobby.",
   goals:['Escape Room 789','Run the hall: go to the other side when a door glows','Outrun the Pumpkin Beast to the lobby']},
   {n:73,world:'tokyo',title:'Titans of Tokyo',short:'The masked one throws you into Tokyo. Two giant monsters want to play hide and seek.',
-  story:"A red rift drops you in the middle of Tokyo. Out of the bay rises the Neon Serpent Dragon, a glowing snake-dragon taller than the towers with a rainbow beam in its mouth. Above the clouds, the Storm Eagle throws lightning. Zero opened a portal at the end of the big street. Hide and run!",
-  goals:['When the Dragon glows and roars, hide behind a bus, a truck or a corner','Dodge the lightning from the Storm Eagle','Run down the big street to Zero\'s portal']},
+  story:"A red rift drops you in the middle of Tokyo. A falling star crashes into the city, and out of the smoke stands the Galaxy Giant: a giant made of stars and space, taller than the towers, with a starlight beam in its mouth. Above the clouds, the Storm Eagle throws lightning. Zero opened a portal at the end of the big street. Hide and run!",
+  goals:['When the Giant glows and roars, hide behind a bus, a truck or a corner','Dodge the lightning from the Storm Eagle','Run down the big street to Zero\'s portal']},
 ];
 
 let confirmBuy=-1;
@@ -7791,7 +7791,7 @@ function pkObj(){if(S.stage===1)return 'Run to the lobby. When a door glows, go 
 function pkTargets(){if(S.stage===1||S.stage===2)return [V3(PK_X,0,-PK_LEN+1)];return [];}
 
 /* ---- Chapter 73: Titans of Tokyo (two original giants: the Neon Serpent Dragon from the bay and the Storm Eagle in the clouds) ---- */
-const TK={LEN:420,ROAD:8,WALK:13,PORTAL:-420};
+const TK={LEN:420,ROAD:8,WALK:13,PORTAL:-420,LAND:V3(0,0,-230),START:V3(-10,0,-195),C0:V3(-60,950,-1650)};
 function tkBldGeo(w,h,d){const g=new THREE.BoxGeometry(w,h,d);g.translate(0,h/2,0);const uv=g.attributes.uv;for(let f=0;f<6;f++)for(let j=0;j<4;j++){const i=f*4+j;if(f===2||f===3){uv.setXY(i,0.01,0.99);continue;}const sw=(f<2?d:w)/12,sh=h/24;uv.setXY(i,uv.getX(i)*sw,uv.getY(i)*sh);}return g;}
 const TK_WORDS=['RAMEN','KARAOKE','ARCADE','SUSHI','HOTEL','CAFE','DREAM','GAMES','NOODLE','TOKYO','NEON','MANGA','CANDY','ROBOT','TOYS','SODA'];
 const TK_NEON=['#ff3a8a','#3af0ff','#ffd23a','#7aff5a','#b06aff','#ff7a2a'];
@@ -7820,53 +7820,118 @@ function tkVeins(key,core,halo,dark){return lxTex(key,512,512,(g,w,h)=>{g.fillSt
       g.strokeStyle=halo;g.lineWidth=wd*3.2;g.beginPath();g.moveTo(cx,cy);g.lineTo(nx,ny);g.stroke();g.strokeStyle=core;g.lineWidth=wd;g.beginPath();g.moveTo(cx,cy);g.lineTo(nx,ny);g.stroke();cx=nx;cy=ny;a+=rnd(-0.55,0.55);
       if(dep>0&&Math.random()<0.28)vein(cx,cy,a+rnd(-1.2,1.2),len*0.5,wd*0.65,dep-1);}};
   for(let i=0;i<24;i++)vein(rnd(0,w),rnd(0,h),rnd(0,TAU),rnd(120,260),rnd(1.6,3),3);});}
-/* the Neon Serpent Dragon: a long glowing snake-dragon that rises out of the bay and towers over the city; rainbow neon bands run down its body and it fires a rainbow beam from its mouth */
-function tkScaleTex(){return lxTex('tkScales',512,512,(g,w,h)=>{g.fillStyle='#120c24';g.fillRect(0,0,w,h);for(let y=0;y<h+20;y+=14)for(let x=(y/14%2)*10;x<w+20;x+=20){const gr=g.createRadialGradient(x,y-3,1,x,y,11);gr.addColorStop(0,'#3a2a6a');gr.addColorStop(0.7,'#1a1236');gr.addColorStop(1,'#08060f');g.fillStyle=gr;g.beginPath();g.arc(x,y,10,0,Math.PI);g.fill();}},2.2);}
-function tkSerpent(){const g=new THREE.Group(),B={g,t:0,ch:0,ro:0,mv:0,SC:1};const N=72;
-  const sT=tkScaleTex(),vt=tkVeins('tkSerpVein','#ffffff','rgba(255,120,220,0.35)');
-  const skin=new THREE.MeshPhysicalMaterial({map:sT.map,normalMap:sT.nrm,color:0x9a8ac8,roughness:.28,metalness:.45,iridescence:1,iridescenceIOR:1.7,emissive:0xff5ac8,emissiveMap:vt.map,emissiveIntensity:0.6});B.skin=skin;
-  const body=new THREE.InstancedMesh(new THREE.SphereGeometry(1,20,14),skin,N);body.castShadow=true;body.frustumCulled=false;g.add(body);B.body=body;
-  const bandMat=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});const bands=new THREE.InstancedMesh(new THREE.TorusGeometry(1,0.045,6,30),bandMat,N);
-  const stripes=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),bandMat,N*2);stripes.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(N*6),3);stripes.frustumCulled=false;stripes.castShadow=false;g.add(stripes);bands.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(N*3),3);bands.frustumCulled=false;bands.castShadow=false;g.add(bands);
-  const fin=new THREE.MeshStandardMaterial({color:0x2a1a4a,roughness:.4,side:THREE.DoubleSide,emissive:0xff5ac8,emissiveIntensity:0.6,transparent:true,opacity:0.92});B.fin=fin;
-  // head
-  const hd=B.head=new THREE.Group();hd.scale.setScalar(1.5);g.add(hd);
-  add(hd,new THREE.SphereGeometry(1,26,18),skin,0,2,3,8,6,12);add(hd,new THREE.SphereGeometry(1,22,16),skin,0,0.6,14,5.6,4.2,8.5);
-  for(const s of[-1,1]){add(hd,new THREE.SphereGeometry(1,14,10),skin,s*4.6,5.4,8,2.4,1.4,3.6);
-    const e=add(hd,new THREE.SphereGeometry(1.25,14,10),new THREE.MeshBasicMaterial({color:new THREE.Color(3.2,2.6,1.2),toneMapped:false}),s*4.8,4.2,10.2);e.castShadow=false;const eg=glow(0xffe08a,8,1.6);eg.position.set(s*5.2,4.2,11);hd.add(eg);
-    // antler horns
-    const hm=new THREE.MeshStandardMaterial({color:0xe8d8b0,roughness:.5});const c1=new THREE.CatmullRomCurve3([V3(s*3.5,6.5,2),V3(s*6,12,-4),V3(s*8,17,-12),V3(s*9,20,-20)]);add(hd,new THREE.TubeGeometry(c1,20,0.9,8,false),hm,0,0,0);
-    const c2=new THREE.CatmullRomCurve3([V3(s*6,12,-4),V3(s*10,15,-6),V3(s*13,16,-10)]);add(hd,new THREE.TubeGeometry(c2,12,0.55,6,false),hm,0,0,0);
-    // long whiskers
-    const wm=new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,1.0,2.4),toneMapped:false});const pts=[];for(let i=0;i<=16;i++){const t=i/16;pts.push(V3(s*(5+t*14),-0.5-t*6+Math.sin(t*5)*2,18-t*30));}add(hd,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,0.32,5,false),wm,0,0,0).castShadow=false;}
-  // mane fins behind the head
-  for(let i=0;i<6;i++){const a=(i/5-0.5)*2.2;const m=add(hd,new THREE.PlaneGeometry(6,16),fin,Math.sin(a)*7,6+Math.cos(a)*3,-6-i*0.6,1,1,1,-0.9,a*0.4,a*0.5);m.castShadow=false;}
-  const jaw=B.jaw=new THREE.Group();jaw.position.set(0,-1.4,6);hd.add(jaw);add(jaw,new THREE.SphereGeometry(1,22,14),skin,0,-1.2,7,5,1.8,8.6);
-  const mIn=new THREE.MeshBasicMaterial({color:new THREE.Color(0.5,0.1,0.4),toneMapped:false});B.mIn=mIn;add(jaw,new THREE.SphereGeometry(1,16,10),mIn,0,-0.3,7.6,4.2,0.9,7).castShadow=false;
-  B.mouth=new THREE.Object3D();B.mouth.position.set(0,-0.4,19);hd.add(B.mouth);
-  {const mg=glow(0xff9ae8,26,1.3);mg.material.opacity=0;mg.position.copy(B.mouth.position);hd.add(mg);B.mg=mg;}
-  B.lt=new THREE.PointLight(0xff8ae0,0.4,320,2);B.lt.position.set(0,0,22);hd.add(B.lt);
-  B.hip=new THREE.Object3D();g.add(B.hip);
-  B.legs=[0.36,0.5,0.64,0.78,0.92].map(s=>({s,fw:new THREE.Vector3(),down:false}));
-  const _lat=new THREE.Vector3(),_up=V3(0,1,0),_p3=new THREE.Vector3(),_m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_v2=new THREE.Vector3(),_sc=new THREE.Vector3(),Z=V3(0,0,1),_c=new THREE.Color();
-  const P=(s,out)=>{const sN=0.22,ro=B.ro,H=92+ro*12;if(s<sN){const t=s/sN,k=t*t*(3-2*t);return out.set(Math.sin(t*Math.PI)*8*Math.sin(B.t*0.7),H*(1-k)+8*k,-t*58);}
-    const u=(s-sN)/(1-sN),A=26*(0.35+u*0.65);return out.set(Math.sin(u*Math.PI*3-B.wp*2)*A,8-u*2,-58-u*300);};
-  B.pose=(dt,o={})=>{B.t+=dt;const t=B.t,mv=o.mv||0,ro=o.roar||0,ch=o.charge||0;B.mv=mv;B.ro=ro;B.ch=ch;B.wp=(B.wp||0)+dt*(0.25+mv*0.9);
-    for(let i=0;i<N;i++){const s=i/(N-1);P(s,_v);P(Math.min(1,s+1/(N-1)),_v2);const len=Math.max(0.5,_v.distanceTo(_v2));_v2.sub(_v);if(i===N-1)_v2.set(0,0,-1);_v2.normalize();_q.setFromUnitVectors(Z,_v2.multiplyScalar(-1));
-      const r=1.8+14*Math.pow(1-s,0.6);_sc.set(r,r*0.92,len*1.05);_m.compose(_v,_q,_sc);body.setMatrixAt(i,_m);
-      const hue=((s*2.4-t*0.12)%1+1)%1;const run=0.5+0.5*Math.sin(s*40-t*6);
-      _sc.setScalar(i%4===0?r*1.02:0.001);_m.compose(_v,_q,_sc);bands.setMatrixAt(i,_m);_c.setHSL(hue,1,0.55).multiplyScalar(1.4+ch*2.4+ro*0.8);bands.setColorAt(i,_c);
-      _lat.copy(_v2).cross(_up).normalize();for(let k=0;k<2;k++){const sd=k?1:-1;_p3.copy(_v).addScaledVector(_lat,sd*r*0.9).addScaledVector(_up,r*0.3);_sc.set(r*0.08+0.25,r*0.08+0.25,len*1.05);_m.compose(_p3,_q,_sc);stripes.setMatrixAt(i*2+k,_m);
-        _c.setHSL(hue,1,0.55).multiplyScalar((0.9+run*1.2)*(1+ch*2+ro*0.6));stripes.setColorAt(i*2+k,_c);}}
-    body.instanceMatrix.needsUpdate=true;bands.instanceMatrix.needsUpdate=true;bands.instanceColor.needsUpdate=true;stripes.instanceMatrix.needsUpdate=true;stripes.instanceColor.needsUpdate=true;
-    P(0,_v);hd.position.copy(_v).add(V3(0,2,4));P(0.3,_v2);B.hip.position.copy(_v2);
-    let yaw=Math.sin(t*0.35)*0.15,pit=0.15;if(o.look){const lp=g.worldToLocal(o.look.clone());const dx=lp.x-hd.position.x,dy=lp.y-hd.position.y,dz=lp.z-hd.position.z;yaw=clamp(Math.atan2(dx,dz),-0.8,0.8);pit=clamp(-Math.atan2(dy,Math.hypot(dx,dz)),-0.4,0.7);}
-    B.hy=(B.hy||0)+(yaw-(B.hy||0))*Math.min(1,dt*2);B.hp=(B.hp||0)+(pit-(B.hp||0))*Math.min(1,dt*2);hd.rotation.set(B.hp*(1-ro)-ro*0.55,B.hy,Math.sin(t*0.6)*0.05);jaw.rotation.x=0.06+ch*0.3+ro*0.65;
-    skin.emissiveIntensity=0.35+ch*2.2+ro*0.8+Math.sin(t*2)*0.1;fin.emissiveIntensity=0.6+ch*2.5;mIn.color.setRGB(0.5+ch*2.8,0.1+ch*1.6,0.4+ch*2.6);
-    B.mg.material.opacity=Math.min(0.85,ch*0.9);B.mg.material.color.setHSL((t*0.5)%1,1,0.6).multiplyScalar(1.4);B.mg.scale.setScalar(18+ch*28+Math.sin(t*30)*ch*3);B.lt.intensity=0.4+ch*2.4+ro*0.6;
-    for(let i=0;i<B.legs.length;i++){const Lg=B.legs[i];P(Lg.s,Lg.fw);g.localToWorld(Lg.fw);Lg.down=mv>0.05&&Math.sin(B.wp*2+i*1.3)>0.97;}
-    if(ch>0.05){const mp=B.mouth.getWorldPosition(new THREE.Vector3());const n=Math.round(ch*4);for(let i=0;i<n;i++){const a=rnd(0,TAU),b=rnd(-1,1),r=rnd(30,70);const ox=Math.cos(a)*Math.sqrt(1-b*b)*r,oy=b*r,oz=Math.sin(a)*Math.sqrt(1-b*b)*r;_c.setHSL(Math.random(),1,0.6);emit({x:mp.x+ox,y:mp.y+oy,z:mp.z+oz,vx:-ox*1.6,vy:-oy*1.6,vz:-oz*1.6,life:0.6,max:0.6,r:_c.r*3,g:_c.g*3,b:_c.b*3,size:rnd(1.2,2.6),grav:0,drag:0});}}};
-  B.losPt=out=>g.localToWorld(out.set(0,92,20));
+/* the Galaxy Giant: a giant made of the night sky. Its body is a window into space, full of stars and glowing space clouds. A ring with three little moons spins around its head, a spiral galaxy turns in its chest, and its own constellation is drawn on its body. Before it fires its starlight beam, stars rush into its mouth. */
+function tkSkyTex(){const t=lxTex('tkSky',512,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);
+    const wrap=(x,y,r,f)=>{for(const dx of[-w,0,w])for(const dy of[-h,0,h]){const X=x+dx,Y=y+dy;if(X+r<0||X-r>w||Y+r<0||Y-r>h)continue;f(X,Y);}};
+    const neb=['90,60,255','40,140,255','255,70,200','130,50,220'];
+    for(let i=0;i<28;i++){const x=rnd(0,w),y=rnd(0,h),r=rnd(50,150),c=neb[i%4],a=rnd(0.14,0.32);wrap(x,y,r,(X,Y)=>{const gr=g.createRadialGradient(X,Y,0,X,Y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(X-r,Y-r,r*2,r*2);});}
+    const sc=['#ffffff','#d4e8ff','#fff0d0','#ffd6f4','#b0d8ff'];
+    for(let i=0;i<1100;i++){const x=rnd(0,w),y=rnd(0,h),big=Math.random()<0.05,r=big?rnd(1.5,2.4):rnd(0.45,1.1),c=sc[(Math.random()*5)|0],al=big?1:rnd(0.45,1);
+      wrap(x,y,r*5,(X,Y)=>{if(big){const gr=g.createRadialGradient(X,Y,0,X,Y,r*5);gr.addColorStop(0,'rgba(200,228,255,0.5)');gr.addColorStop(1,'rgba(200,228,255,0)');g.fillStyle=gr;g.fillRect(X-r*5,Y-r*5,r*10,r*10);}g.globalAlpha=al;g.fillStyle=c;g.beginPath();g.arc(X,Y,r,0,TAU);g.fill();g.globalAlpha=1;});}});
+  t.map.generateMipmaps=false;t.map.minFilter=THREE.LinearFilter;return t.map;}
+function tkSpiralTex(){return lxTex('tkSpiral',256,256,(g,w,h)=>{g.clearRect(0,0,w,h);const cx=w/2,cy=h/2;
+  {const gr=g.createRadialGradient(cx,cy,0,cx,cy,124);gr.addColorStop(0,'rgba(120,90,255,0.45)');gr.addColorStop(1,'rgba(120,90,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}
+  const ac=['rgba(150,205,255,0.85)','rgba(215,160,255,0.85)','rgba(255,170,230,0.8)'];
+  for(let i=0;i<1500;i++){const arm=i%3,t=Math.pow(Math.random(),0.7),a=arm*TAU/3+t*4.4+rnd(-0.32,0.32)*(1-t*0.4),r=t*118;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;
+    g.fillStyle=t<0.22?'rgba(255,240,210,0.9)':ac[arm];g.beginPath();g.arc(x,y,rnd(0.6,1.8)*(1.35-t),0,TAU);g.fill();}
+  const gr=g.createRadialGradient(cx,cy,0,cx,cy,42);gr.addColorStop(0,'rgba(255,250,235,1)');gr.addColorStop(0.4,'rgba(255,222,180,0.55)');gr.addColorStop(1,'rgba(255,200,160,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});}
+/* the body material: you look through the giant into deep space (the stars stay still while the giant moves), with a glowing blue and pink edge */
+function tkSkyMat(U){const st=tkSkyTex();const m=new THREE.MeshStandardMaterial({color:0x0e1030,roughness:0.4,metalness:0.4});
+  m.onBeforeCompile=sh=>{sh.uniforms.uSky={value:st};sh.uniforms.uDeep=U.deep;sh.uniforms.uRim=U.rim;sh.uniforms.uT=U.t;
+    sh.vertexShader='varying vec3 vGw;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvGw=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader='uniform sampler2D uSky;uniform float uDeep;uniform float uRim;uniform float uT;varying vec3 vGw;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{vec3 gd=normalize(vGw-cameraPosition);vec2 su=vec2(atan(gd.z,gd.x)*0.95493+uT*0.006,gd.y+0.5);totalEmissiveRadiance+=texture2D(uSky,su).rgb*uDeep;float fr=pow(1.0-clamp(dot(normal,normalize(vViewPosition)),0.0,1.0),2.8);vec3 rc=mix(vec3(0.3,0.62,1.6),vec3(0.95,0.42,1.45),0.5+0.5*sin(gd.y*5.0+vGw.x*0.015+uT*0.7));totalEmissiveRadiance+=rc*fr*uRim;}');};
+  m.customProgramCacheKey=()=>'tkSky';return m;}
+function tkStarSprTex(){return lxTex('tkStarSpr',64,64,(g,w,h)=>{g.clearRect(0,0,w,h);const c=w/2;
+  for(const[a,l,wd] of[[0,30,1.6],[Math.PI/2,30,1.6],[Math.PI/4,13,1],[-Math.PI/4,13,1]]){g.save();g.translate(c,c);g.rotate(a);const gr=g.createLinearGradient(-l,0,l,0);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(0.5,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(-l,-wd/2,l*2,wd);g.restore();}
+  const gr=g.createRadialGradient(c,c,0,c,c,9);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.35,'rgba(255,255,255,0.6)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});}
+function tkGalaxy(){const g=new THREE.Group(),B={g,t:0,wp:0,stars:[],lit:1};const U=B.U={deep:{value:1.25},rim:{value:0.85},t:{value:0}};
+  const skin=B.skin=tkSkyMat(U),S1=cg('tkS1',()=>new THREE.SphereGeometry(1,28,20));
+  const P_=(par,geo,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0)=>{const m=add(par,geo,skin,x,y,z,sx,sy,sz,rx,ry,rz);m.receiveShadow=false;return m;};
+  const CAP=(r,l)=>cg('tkCap'+r+'_'+l,()=>new THREE.CapsuleGeometry(r,l,6,18));
+  // its own constellation: twinkling stars joined by thin glowing lines
+  const lineM=B.lineM=new THREE.MeshBasicMaterial({color:new THREE.Color(1.0,1.45,2.4),toneMapped:false,transparent:true,opacity:0.85,depthWrite:false});const stT=tkStarSprTex().map;
+  const conste=(par,pts)=>{let pv=null;for(const p of pts){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:stT,color:new THREE.Color(0xdcecff).multiplyScalar(2.6),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.setScalar(rnd(6,8.5));s.position.copy(p);par.add(s);B.stars.push(s);
+      if(pv){const d=p.clone().sub(pv),len=d.length();const ln=new THREE.Mesh(cyl(1,1,1,5),lineM);ln.position.copy(pv).add(p).multiplyScalar(0.5);ln.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());ln.scale.set(0.16,len,0.16);ln.castShadow=false;par.add(ln);}pv=p;}};
+  // hips, belly, a big chest and wide shoulders
+  const hip=B.hip=new THREE.Group();hip.position.y=52;g.add(hip);P_(hip,S1,0,0,0,14,9,10.5);
+  const tor=B.tor=new THREE.Group();tor.position.y=2;hip.add(tor);
+  P_(tor,S1,0,9,0.5,13,11,10);P_(tor,S1,0,23.5,1,21,16,13);
+  for(const s of[-1,1]){P_(tor,S1,s*13,19,-1,9,13,9.5);P_(tor,S1,s*9.5,35,-1.5,9.5,5.5,7.5);P_(tor,S1,s*22.5,31,0,9.8,8.8,9.8);}
+  P_(tor,CAP(6.5,3),0,37,0);
+  const fz=(x,y)=>1+13*Math.sqrt(Math.max(0.03,1-(x/21)**2-((y-23.5)/16)**2))+0.5;
+  conste(tor,[[-16,29],[-10,35],[0,37],[10,35],[16,29]].map(([x,y])=>V3(x,y,fz(x,y))));conste(tor,[[-13,13],[0,9.5],[13,13]].map(([x,y])=>V3(x,y,fz(x,y))));
+  // a spiral galaxy turns in its chest
+  const galM=B.galM=new THREE.MeshBasicMaterial({map:tkSpiralTex().map,color:new THREE.Color(1.4,1.4,1.4),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  const gal=B.gal=add(tor,new THREE.CircleGeometry(10,40),galM,0,24,14.6);gal.castShadow=false;gal.receiveShadow=false;
+  {const c=glow(0xffe8c8,14,1.4);c.position.set(0,24,15);tor.add(c);B.galG=c;}
+  // a soft glow around it so you can always see it at night
+  {const a1=glow(0x4a4aff,70,0.22);a1.position.set(0,24,0);tor.add(a1);B.aura=[a1];}
+  // floating star crystals over the shoulders
+  const crM=new THREE.MeshStandardMaterial({color:0xa8d8ff,roughness:.15,metalness:.3,emissive:0x4a7aff,emissiveIntensity:1.1,flatShading:true});B.crM=crM;B.shards=[];
+  for(const s of[-1,1])for(let i=0;i<3;i++){const m=add(tor,new THREE.OctahedronGeometry(1,0),crM,0,0,0,2.2,4.2+i,2.2);m.castShadow=false;B.shards.push({m,s,i,a:i*2.1+(s>0?1:0)});}
+  // head: a stern brow, glowing star eyes, a mouth that opens to a glow (no teeth), a gold star and a crystal crown on top
+  const hd=B.head=new THREE.Group();hd.position.set(0,46,0);hd.scale.setScalar(1.3);tor.add(hd);
+  P_(hd,S1,0,1.5,0,8.6,9.6,9);P_(hd,S1,0,-2.6,2.2,7.2,5,7.4);P_(hd,S1,0,3.6,6.4,7.6,1.7,3);
+  for(const[x,h,r] of[[0,7,0.0],[-4.2,4.6,0.38],[4.2,4.6,-0.38]]){const m=add(hd,new THREE.ConeGeometry(1.5,h,5),crM,x,10+h/2-1.5,-1,1,1,1,-0.25,0,r);m.castShadow=false;}
+  const jaw=B.jaw=new THREE.Group();jaw.position.set(0,-3.2,-0.5);hd.add(jaw);P_(jaw,S1,0,-2.4,4.4,6.4,3.1,6.8);
+  const mIn=B.mIn=new THREE.MeshBasicMaterial({color:new THREE.Color(0.3,0.45,1.2),toneMapped:false});{const mi=add(hd,S1,mIn,0,-4.4,4.6,5.2,1.5,5.4);mi.castShadow=false;}
+  const eyeM=B.eyeM=new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.8,3.4),toneMapped:false});
+  for(const s of[-1,1]){const e=add(hd,S1,eyeM,s*3.4,1.4,8.2,1.7,1.05,0.9);e.castShadow=false;const eg=glow(0xbfe4ff,7,1.6);eg.position.set(s*3.4,1.4,9.4);hd.add(eg);}
+  {const fs=glow(0xffe2a0,6,2.2);fs.position.set(0,6.8,8.4);hd.add(fs);}
+  B.mouth=new THREE.Object3D();B.mouth.position.set(0,-4.4,10);hd.add(B.mouth);
+  {const mg=glow(0x9ad8ff,20,1.4);mg.material.opacity=0;mg.position.set(0,-4.4,10.5);hd.add(mg);B.mg=mg;}
+  B.lt=new THREE.PointLight(0x9ac8ff,0.3,320,2);B.lt.position.set(0,-4,16);hd.add(B.lt);
+  // a ring with three little moons spins around its head
+  {const ha=new THREE.Group();ha.position.set(0,3,-1);ha.rotation.set(1.22,0,0.12);hd.add(ha);const spin=B.spin=new THREE.Group();ha.add(spin);
+    const rM=B.ringM=new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,1.9,1.2),toneMapped:false});add(spin,new THREE.TorusGeometry(15,0.3,8,120),rM).castShadow=false;
+    add(spin,new THREE.TorusGeometry(18,0.13,6,120),new THREE.MeshBasicMaterial({color:new THREE.Color(0.9,0.6,2.0),toneMapped:false,transparent:true,opacity:0.7})).castShadow=false;
+    const moonM=new THREE.MeshStandardMaterial({color:0xd8d4e8,roughness:.7,emissive:0x6a7aff,emissiveIntensity:0.5});B.moons=[];
+    for(let i=0;i<3;i++){const a=i*TAU/3,r=[2.2,1.6,1.9][i];const mn=add(spin,S1,moonM,Math.cos(a)*15,Math.sin(a)*15,0,r,r,r);mn.castShadow=false;const mg=glow([0xffe0a0,0x9ad8ff,0xff9ae0][i],7,1.5);mg.position.copy(mn.position);spin.add(mg);B.moons.push(mn);}}
+  // strong arms and big hands (thumbs in front, fingers curl in)
+  B.arm=[];for(const s of[-1,1]){const sh=new THREE.Group();sh.position.set(s*24,31,0);tor.add(sh);P_(sh,CAP(7.2,15),0,-11,0);
+    const el=new THREE.Group();el.position.y=-23;sh.add(el);P_(el,S1,0,0,0,6.6,6.6,6.6);P_(el,S1,0,-6,0.5,7,9,7);P_(el,CAP(6,13),0,-11,0);
+    const hn=new THREE.Group();hn.position.y=-22;el.add(hn);P_(hn,S1,0,-4,0,4.2,7,6.4);
+    for(let f=0;f<4;f++)P_(hn,CAP(1.7,5),-s*0.6,-12,-4.2+f*2.8,1,1,1,0,0,-s*0.22);P_(hn,CAP(1.8,4.4),-s*2.6,-5,5.2,1,1,1,0.7,0,0);
+    const hg=glow(0x9ad8ff,16,1.6);hg.material.opacity=0;hg.position.set(0,-7,0);hn.add(hg);
+    conste(sh,[V3(0,-5,7.6),V3(s*0.8,-17,7.6)]);conste(el,[V3(0,-6,7.4),V3(0,-16,6.4)]);
+    B.arm.push({s,sh,el,hn,hg});}
+  // big legs with strong calves, and real feet
+  B.legs=[];for(const s of[-1,1]){const th=new THREE.Group();th.position.set(s*10,-2,0);hip.add(th);P_(th,CAP(9.2,10),0,-12,0);
+    const kn=new THREE.Group();kn.position.y=-24;th.add(kn);P_(kn,S1,0,0,0.6,8,8,8);P_(kn,CAP(7.4,10),0,-11,0);P_(kn,S1,0,-8,-2.6,7.6,10,7.6);P_(kn,S1,0,-21.5,2,7,4.5,9);P_(kn,S1,0,-22.4,9,6.5,3.6,6);
+    const ft=new THREE.Object3D();ft.position.set(0,-26,4);kn.add(ft);
+    conste(th,[V3(0,-5,9.6),V3(s*1.5,-19,9.4)]);conste(kn,[V3(0,-5,7.8),V3(0,-15,7.6)]);
+    B.legs.push({s,th,kn,ft,fw:new THREE.Vector3(),down:false,wasDown:false});}
+  // the landing pose (one knee down, one fist on the ground): it blends into the standing pose as o.rise goes from 0 to 1
+  const CR={hy:31,tx:0.5,leg:[{x:-1.2,z:-0.05,k:1.94},{x:0.3,z:0.06,k:1.15}],arm:[{x:-0.85,z:-0.15,ex:-0.9,ez:0},{x:-0.25,z:0.1,ex:-0.15,ez:0}]};
+  const _v=new THREE.Vector3(),_c=new THREE.Color(),Lr=(a,b,k)=>a+(b-a)*k;
+  // o: mv walk 0..1, roar 0..1, charge 0..1, rise 0..1 (0 = landing pose), slam 0..3 (0-1 lift the right fist, 1-2 smash, 2-3 back to normal), reach 0..1 (right arm reaches out), look (a point), lit 0..1 (stars switch on one by one)
+  B.pose=(dt,o={})=>{B.t+=dt;const t=B.t,mv=o.mv||0,ro=o.roar||0,ch=o.charge||0,kn=1-(o.rise===undefined?1:o.rise),sl=o.slam||0,rc=o.reach||0,lit=o.lit===undefined?B.lit:o.lit;B.mv=mv;B.ro=ro;B.ch=ch;U.t.value=t;
+    B.wp+=dt*(0.25+mv*1.6);const p=B.wp,kb=sl>2?1-sm(sl-2):-1,k1=kb>=0?kb:sm(Math.min(1,sl)),k2=kb>=0?kb:sm(Math.max(0,sl-1));
+    const hy=52-Math.abs(Math.cos(p))*1.8*mv-ro*1.5,tx=0.06*mv+0.16*ch-0.24*ro-0.1*k1+0.42*k2+0.18*rc,tz=Math.sin(p)*0.035*mv;
+    hip.position.y=Lr(hy,CR.hy,kn);tor.rotation.set(Lr(tx,CR.tx,kn),0,tz*(1-kn));
+    for(let i=0;i<2;i++){const s=i?1:-1,pi=p+i*Math.PI,sp=Math.sin(pi),cp=Math.cos(pi),Lg=B.legs[i],A=B.arm[i],cl=CR.leg[i],ca=CR.arm[i];
+      Lg.th.rotation.set(Lr(-sp*0.42*mv-0.1*ch+0.05*ro,cl.x,kn),0,Lr(s*(0.03+0.07*ro),cl.z,kn));Lg.kn.rotation.x=Lr(Math.max(0,cp)*0.8*mv+0.06+0.12*ch,cl.k,kn);
+      let ax=sp*0.3*mv+0.55*ch-0.3*ro,az=s*(0.1+1.3*ro+0.42*ch),ex=-0.15-0.45*ch-0.15*ro,ez=s*ro;
+      if(i===1){const kk=Math.max(k1,k2);ax=Lr(Lr(ax,-2.9,k1),-0.9,k2);ex=Lr(Lr(ex,-0.5,k1),-0.05,k2);az=Lr(az,0.25,kk);ez*=1-kk;ax=Lr(ax,-1.45,rc);ex=Lr(ex,-0.1,rc);az=Lr(az,0.08,rc);}
+      A.sh.rotation.set(Lr(ax,ca.x,kn),0,Lr(az,ca.z,kn));A.el.rotation.set(Lr(ex,ca.ex,kn),0,Lr(ez,ca.ez,kn));A.hg.material.opacity=Math.min(1,ch*1.2+rc*0.6);
+      Lg.down=mv>0.05&&kn<0.1&&sp>0.97;Lg.ft.getWorldPosition(Lg.fw);}
+    let yaw=Math.sin(t*0.3)*0.12,pit=0.08;
+    if(o.look){const lp=g.worldToLocal(_v.copy(o.look));const dy=lp.y-hip.position.y-47;yaw=clamp(Math.atan2(lp.x,lp.z),-0.9,0.9);pit=clamp(-Math.atan2(dy,Math.hypot(lp.x,lp.z)),-0.6,0.75);}
+    B.hy=(B.hy||0)+(yaw-(B.hy||0))*Math.min(1,dt*2.2);B.hp=(B.hp||0)+(pit-(B.hp||0))*Math.min(1,dt*2.2);
+    hd.rotation.set((B.hp-tor.rotation.x)*(1-ro)-0.55*ro,B.hy,Math.sin(t*0.5)*0.04);jaw.rotation.x=0.06+0.3*ch+0.62*ro;
+    mIn.color.setRGB(0.3+ch*2.6+ro*0.8,0.45+ch*2.8+ro*0.8,1.2+ch*3+ro);eyeM.color.setRGB(2.4+ch*2+ro,2.8+ch*2+ro,3.4+ch*2+ro);
+    B.spin.rotation.z+=dt*(0.4+ch*3+ro*1.5);B.ringM.color.setRGB(2.2+ch*2,1.9+ch*2,1.2+ch*2.4);
+    gal.rotation.z-=dt*(0.2+ch*2.2+ro*0.8);galM.color.setScalar((1.3+ch*1.8+ro*0.9)*(0.3+0.7*lit));B.galG.scale.setScalar(14+ch*14+ro*6);
+    U.rim.value=(0.85+ch*1.2+ro*0.6+Math.sin(t*1.6)*0.06)*(0.25+0.75*lit);U.deep.value=(1.25+ch*0.6)*(0.2+0.8*lit);crM.emissiveIntensity=(1.1+ch*1.6+ro*0.8)*(0.3+0.7*lit);
+    for(const q of B.shards){const a=q.a+t*0.35;q.m.position.set(q.s*(24+Math.cos(a)*7),44+q.i*2.2+Math.sin(t*0.9+q.i)*1.2+ro*3,Math.sin(a)*7);q.m.rotation.set(0.3*Math.sin(t+q.i),t*0.6+q.i,q.s*(0.25+0.1*q.i));}
+    const n=B.stars.length;for(let i=0;i<n;i++)B.stars[i].material.opacity=clamp(lit*(n+3)-i,0,1)*(0.75+0.25*Math.sin(t*3+i*1.7));
+    lineM.opacity=0.85*lit;lineM.color.setRGB(1.0+ch*1.5,1.45+ch*1.5,2.4+ch*1.5);{const far=clamp((camera.position.distanceTo(g.position)-150)/150,0,1);for(const a of B.aura)a.material.opacity=lit*far*(0.55+0.3*ch);}
+    B.mg.material.opacity=Math.min(0.75,ch*0.8+ro*0.2);_c.setHSL(0.58+0.12*Math.sin(t*4),1,0.55);B.mg.material.color.copy(_c).multiplyScalar(1.5);B.mg.scale.setScalar(12+ch*18+Math.sin(t*30)*ch*2);B.lt.intensity=0.3+ch*2.2+ro*0.5;
+    // stars rush into its mouth while it charges (they come from three turning arms, so it looks like a whirlpool)
+    if(ch>0.05){const mp=B.mouth.getWorldPosition(_v);const m=Math.round(ch*5);for(let i=0;i<m;i++){const a=t*2.4+(i%3)*TAU/3+rnd(-0.25,0.25),r=rnd(30,75),b=rnd(-0.5,0.5);const ox=Math.cos(a)*r,oy=b*r*0.8,oz=Math.sin(a)*r;_c.setHSL(rnd(0.5,0.85),0.9,0.7);emit({x:mp.x+ox,y:mp.y+oy,z:mp.z+oz,vx:-ox*1.6,vy:-oy*1.6,vz:-oz*1.6,life:0.6,max:0.6,r:_c.r*3,g:_c.g*3,b:_c.b*3,size:rnd(1.2,2.8),grav:0,drag:0});}}
+    // star dust floats up from its body
+    if(o.dust!==false&&lit>0.5&&Math.random()<0.6){hip.getWorldPosition(_v);emit({x:_v.x+rnd(-24,24),y:_v.y+rnd(-40,50),z:_v.z+rnd(-12,12),vx:rnd(-1,1),vy:rnd(1.5,4),vz:rnd(-1,1),life:1.8,max:1.8,r:0.9,g:1.3,b:2.6,size:rnd(0.7,1.5),grav:0,drag:0});}};
+  B.losPt=out=>g.localToWorld(out.set(0,95,12));
   B.pose(0,{});return B;}
 /* the Storm Eagle: a giant bird made of storm clouds, lightning running through its feathers */
 function tkFeatherTex(){return lxTex('tkFeather',512,256,(g,w,h)=>{g.clearRect(0,0,w,h);const n=14;for(let i=0;i<n;i++){const x0=i*w/n;const len=h*rnd(0.75,1);const gr=g.createLinearGradient(0,0,0,len);gr.addColorStop(0,'#2a3242');gr.addColorStop(1,'#56607a');g.fillStyle=gr;
@@ -7894,7 +7959,7 @@ function tkEagle(){const g=new THREE.Group(),B={g,t:0};const U=B.U={flap:{value:
 function piv0(p,x,y,z){const q=new THREE.Group();q.position.set(x,y,z);p.add(q);return q;}
 /* sounds */
 function tkRoar(){if(!ac)return;beep(46,2.4,'sawtooth',28);setTimeout(()=>beep(70,2.0,'sawtooth',36),90);setTimeout(()=>beep(104,1.6,'square',48),180);setTimeout(()=>beep(150,1.1,'sawtooth',70),260);boomSnd();for(let i=0;i<18;i++)setTimeout(()=>beep(80-i*1.4,0.06,'square'),300+i*70);}
-function tkChargeSnd(){beep(110,3.2,'sawtooth',880);beep(220,3.2,'sine',1760);}
+function tkChargeSnd(){beep(110,3.2,'sawtooth',880);beep(220,3.2,'sine',1760);for(let i=0;i<12;i++)setTimeout(()=>beep(rnd(1600,3400),0.07,'sine'),i*240+rnd(0,120));}
 function tkBeamSnd(){beep(1200,1.6,'sawtooth',180);beep(300,1.6,'square',90);boomSnd();}
 /* smoke, debris and flying cars */
 function tkSmoke(pos,size,life,col){const L=S.L,T=L.tk;const s=T.smoke[T.si=(T.si+1)%T.smoke.length];s.sp.position.copy(pos);s.sp.material.color.set(col||0x8a8276);s.sp.material.opacity=0.75;s.sp.scale.setScalar(size);s.sp.visible=true;s.t=0;s.life=life;s.s0=size;s.v=V3(rnd(-2,2),rnd(3,7),rnd(-2,2));}
@@ -7917,11 +7982,13 @@ function tkBlock(M,P){const L=S.L;let best=null,bt=2;const dx=P.x-M.x,dz=P.z-M.z
     for(const[o,dd,lo,hi] of[[M.x,dx,b.x0,b.x1],[M.z,dz,b.z0,b.z1]]){if(Math.abs(dd)<1e-6){if(o<lo||o>hi){t0=2;break;}}else{let a=(lo-o)/dd,c=(hi-o)/dd;if(a>c){const q=a;a=c;c=q;}t0=Math.max(t0,a);t1=Math.min(t1,c);}}
     if(t0>t1||t0>=tm)continue;const te=dy<0?Math.max(t0,(b.h-M.y)/dy):t0;if(te<=t1&&te<tm&&te<bt){bt=te;best=b;}}
   if(!best)return null;return{b:best,p:V3(M.x+dx*bt,M.y+dy*bt,M.z+dz*bt)};}
-function tkBeamMesh(L){const geo=new THREE.CylinderGeometry(1,1,1,18,1,true);const core=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:new THREE.Color(3.4,3.0,3.4),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+function tkBeamMesh(L){const geo=new THREE.CylinderGeometry(1,1,1,18,1,true);const core=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:new THREE.Color(2.8,3.2,3.8),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
   const outer=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:new THREE.Color(1.1,0.4,1.8),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));core.castShadow=outer.castShadow=false;core.frustumCulled=outer.frustumCulled=false;
-  L.scene.add(core);L.scene.add(outer);const ig=glow(0xc890ff,40,2);ig.material.opacity=0;L.scene.add(ig);const lt=new THREE.PointLight(0xc890ff,0,260,1.3);L.scene.add(lt);return{core,outer,ig,lt};}
-function tkBeamSet(bm,a,b,k,t){const len=a.distanceTo(b);bm.outer.material.color.setHSL((t*0.6)%1,1,0.5).multiplyScalar(1.8);bm.ig.material.color.setHSL((t*0.6+0.3)%1,1,0.6).multiplyScalar(2);for(const[m,r,op] of[[bm.core,1.7,0.95],[bm.outer,4.8+Math.sin(t*40)*0.6,0.42]]){m.position.copy(a).lerp(b,0.5);m.lookAt(b);m.rotateX(Math.PI/2);m.scale.set(r*k,len,r*k);m.material.opacity=op*Math.min(1,k*1.4);m.visible=k>0.01;}
-  bm.ig.position.copy(b);bm.ig.material.opacity=Math.min(1,k*1.2);bm.ig.scale.setScalar(30+Math.sin(t*33)*6);bm.lt.position.copy(b).add(V3(0,6,0));bm.lt.intensity=k*9;}
+  L.scene.add(core);L.scene.add(outer);const ig=glow(0x9ac8ff,40,2);ig.material.opacity=0;L.scene.add(ig);const lt=new THREE.PointLight(0x9ac8ff,0,260,1.3);L.scene.add(lt);return{core,outer,ig,lt};}
+function tkBeamSet(bm,a,b,k,t){const len=a.distanceTo(b),hu=0.53+0.22*(0.5+0.5*Math.sin(t*3.1));bm.outer.material.color.setHSL(hu,1,0.55).multiplyScalar(1.8);bm.ig.material.color.setHSL(hu+0.06,1,0.66).multiplyScalar(2);
+  if(k>0.3)for(let i=0;i<4;i++){const u=Math.random();emit({x:a.x+(b.x-a.x)*u+rnd(-5,5),y:a.y+(b.y-a.y)*u+rnd(-5,5),z:a.z+(b.z-a.z)*u+rnd(-5,5),vx:rnd(-3,3),vy:rnd(-3,3),vz:rnd(-3,3),life:0.5,max:0.5,r:2.2,g:2.6,b:3.4,size:rnd(0.8,2),grav:0,drag:0});}for(const[m,r,op] of[[bm.core,1.7,0.95],[bm.outer,4.8+Math.sin(t*40)*0.6,0.42]]){m.position.copy(a).lerp(b,0.5);m.lookAt(b);m.rotateX(Math.PI/2);m.scale.set(r*k,len,r*k);m.material.opacity=op*Math.min(1,k*1.4);m.visible=k>0.01;}
+  // the glow where the beam lands is smaller and softer when it lands close to the camera (it used to fill the whole screen)
+  const cd=camera.position.distanceTo(b),ck=clamp(cd/60,0.15,1);bm.ig.position.copy(b);bm.ig.material.opacity=Math.min(1,k*1.2)*(0.35+0.65*ck);bm.ig.scale.setScalar((30+Math.sin(t*33)*6)*ck);bm.lt.position.copy(b).add(V3(0,6,0));bm.lt.intensity=k*9*(0.3+0.7*ck);}
 /* lightning bolt from the manta's wing to the ground */
 function tkBolt(a,b){const L=S.L;const pts=[a.clone()];const n=16,d=b.clone().sub(a);for(let i=1;i<n;i++){const t=i/n;const p=a.clone().addScaledVector(d,t);const amp=(1-t*0.6)*9;p.x+=rnd(-amp,amp);p.z+=rnd(-amp,amp);pts.push(p);}pts.push(b.clone());
   const mat=new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,2.8,3.6),transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});const out=[];
@@ -7933,7 +8000,7 @@ function tkStrike(tp){const L=S.L,T=L.tk,M=L.manta,P=S.P;
   // the manta always misses you: if you are standing on the mark, the bolt lands beside you
   if(hdist(tp,P.pos)<3.4){const dir=V3(tp.x-P.pos.x,0,tp.z-P.pos.z);if(dir.lengthSq()<0.01)dir.set(1,0,0);dir.normalize();tp=P.pos.clone().addScaledVector(dir,4.6);tp.y=0;}
   const s=Math.random()<0.5?-1:1;const a=M.tipPos(s,new THREE.Vector3());tkBolt(a,tp);thunderSnd();beep(2600,0.08,'square');S.shake=Math.max(S.shake||0,0.45);
-  finalPass.uniforms.flashCol.value.set(0.75,0.85,1);finalPass.uniforms.flash.value=Math.max(finalPass.uniforms.flash.value,0.32);T.flash=1;
+  S.white=Math.max(S.white||0,0.18);T.flash=1;
   burst(tp.clone().setY(0.6),0xbfe8ff,70,16,0.5,0.8,-8,4);burst(tp.clone().setY(0.6),0xffffff,30,9,0.3,0.5,-6,4);tkSmoke(tp.clone().setY(1.5),7,2.2,0x5a5a62);fxRing(tp.clone().setY(0.3),0x9ae0ff,10,0.5,0.25);
   T.ltL.position.copy(tp).setY(12);T.ltL.intensity=14;
   const sc=add(L.scene,new THREE.CircleGeometry(2.6,20),T.scorch,tp.x,0.05,tp.z,1,1,1,-Math.PI/2);sc.castShadow=false;sc.userData.tmp=1;T.scorches.push(sc);if(T.scorches.length>14){const o=T.scorches.shift();L.scene.remove(o);}
@@ -7979,12 +8046,12 @@ function buildTokyo(S0){const L=baseLevel({hemi:[0x8a90c8,0x2a1a2a,0.62],sunCol:
       if(Math.random()<0.4){const s=Math.random()<0.5?-1:1;const c=vm[(Math.random()*3)|0];const g=add(L.scene,box(1.1,1.9,0.8),M({color:c,roughness:.4,emissive:c,emissiveIntensity:0.35}),s*11.6,0.95,z+4);L.colliders.push({x0:s*11.6-0.55,x1:s*11.6+0.55,z0:z+3.6,z1:z+4.4,top:1.9});}}}
   // hide spots in the street: buses, container trucks and rubble piles (crouch right behind them when the monster charges)
   {const bc=[0xd8a020,0x2a8ad8,0xd83a2a,0xe8e8e4],tire=M({color:0x111114,roughness:.8}),glass=M({color:0x0a1420,roughness:.15,metalness:.6});T.covers=[];let side=1;
-    for(let z=-12;z>-392;z-=rnd(19,25)){if(XS.some(c=>Math.abs(c-z)<9))continue;side=-side;const k=Math.random();const cx=side*rnd(1.5,3.5);let w,hh,d;
-      if(k<0.7){w=k<0.4?10:11;hh=k<0.4?3.3:3.8;d=2.8;const g=new THREE.Group();g.position.set(cx,0,z);g.rotation.y=rnd(-0.12,0.12);L.scene.add(g);
+    for(let z=-12;z>-392;z-=rnd(19,25)){if(XS.some(c=>Math.abs(c-z)<9))continue;side=-side;const k=Math.random();const cx=side*rnd(1.5,3.5);let w,hh,d,cg0=null;
+      if(k<0.7){w=k<0.4?10:11;hh=k<0.4?3.3:3.8;d=2.8;const g=new THREE.Group();g.position.set(cx,0,z);g.rotation.y=rnd(-0.12,0.12);L.scene.add(g);cg0=g;
         const c=bc[(Math.random()*4)|0];add(g,box(w,hh-0.6,d),M({color:c,roughness:.45,metalness:.3}),0,0.6+(hh-0.6)/2,0);if(k<0.4){add(g,box(w-0.6,0.9,d+0.04),glass,0,hh-1.2,0);}else{add(g,box(2.2,2.2,d+0.04),glass,side*(w/2-1.3),1.9,0);}
         for(const wx of[-w/2+1.6,w/2-1.6])for(const s of[-1,1])add(g,cyl(0.55,0.55,0.4,14),tire,wx,0.55,s*d/2,Math.PI/2,0,0);}
-      else{w=rnd(7,9);hh=rnd(3.4,4.2);d=rnd(4,5);const rb=new THREE.Mesh(pkRock(1,w*0.55,hh,d*0.55,(Math.random()*9)|0),tkRubble());rb.position.set(cx,0,z);rb.castShadow=rb.receiveShadow=true;L.scene.add(rb);hh*=0.85;}
-      const cv={x0:cx-w/2,x1:cx+w/2,z0:z-d/2,z1:z+d/2,h:hh,alive:true,cover:true};T.covers.push(cv);L.colliders.push({x0:cv.x0,x1:cv.x1,z0:cv.z0,z1:cv.z1,top:hh});}}
+      else{w=rnd(7,9);hh=rnd(3.4,4.2);d=rnd(4,5);const rb=new THREE.Mesh(pkRock(1,w*0.55,hh,d*0.55,(Math.random()*9)|0),tkRubble());rb.position.set(cx,0,z);rb.castShadow=rb.receiveShadow=true;L.scene.add(rb);hh*=0.85;cg0=rb;}
+      const cv={x0:cx-w/2,x1:cx+w/2,z0:z-d/2,z1:z+d/2,h:hh,alive:true,cover:true,g:cg0};T.covers.push(cv);cv.col={x0:cv.x0,x1:cv.x1,z0:cv.z0,z1:cv.z1,top:hh};L.colliders.push(cv.col);}}
   // abandoned cars
   for(let i=0;i<18;i++){const z=rnd(-400,20),x=rnd(-6,6);const g=realCar([0xe8c020,0xd8d8d4,0x1a1a1e,0x8a1a1a,0x2a4a8a][(Math.random()*5)|0]);g.position.set(x,0,z);g.rotation.y=rnd(-0.6,0.6)+(Math.random()<0.5?Math.PI:0);if(Math.random()<0.15){g.rotation.z=Math.PI;g.position.y=1.4;}L.scene.add(g);T.cars.push({g});}
   // clouds (the manta lives in them)
@@ -7999,25 +8066,25 @@ function buildTokyo(S0){const L=baseLevel({hemi:[0x8a90c8,0x2a1a2a,0.62],sunCol:
     const dm=new THREE.MeshBasicMaterial({map:glowTex,color:new THREE.Color(0.8,1.8,2.4),transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});const disc=add(pg,new THREE.CircleGeometry(4.1,48),dm,0,4.6,0);disc.castShadow=false;
     const pgl=glow(0xffd88a,22,1.2);pgl.position.y=4.6;pg.add(pgl);L.portal={g:pg,disc};}
   // the two giants
-  L.angler=tkSerpent();L.angler.g.position.set(-150,0,-150);L.angler.g.rotation.y=0.9;L.scene.add(L.angler.g);
+  L.angler=tkGalaxy();L.angler.g.position.set(-75,0,-190);L.angler.g.rotation.y=0.35;L.scene.add(L.angler.g);L.comet=tkComet(L);
   L.manta=tkEagle();L.manta.g.position.set(-30,160,-220);L.manta.g.rotation.y=-1.2;L.scene.add(L.manta.g);
   L.beam=tkBeamMesh(L);
-  L.spawn=V3(0,0,24);L.camYaw=0;L.showcase={pos:V3(6,3,30),look:V3(-60,60,-120)};return L;}
+  L.spawn=V3(0,0,24);L.camYaw=0;L.showcase={pos:V3(6,3,30),look:V3(-62,66,-180)};return L;}
 function tkCycle(dt){const L=S.L,P=S.P,B=L.angler,C=S.tkC;C.t+=dt;const mouth=B.mouth.getWorldPosition(new THREE.Vector3()),sight=B.losPt(new THREE.Vector3());const eye=P.pos.clone().setY(P.pos.y+0.9);
   if(C.ph==='idle'){if(C.t>C.next&&P.pos.z>TK.PORTAL+40&&hdist(sight,P.pos)>120){C.ph='charge';C.t=0;tkChargeSnd();if(!S.tkTip1){S.tkTip1=1;talk([['YOUNG ZERO','It is charging its beam! Crouch right BEHIND a bus, a truck or a pile of rubble, or run around a corner!']]);}}}
-  else if(C.ph==='charge'){C.k=Math.min(1,C.t/3.2);if(Math.floor(C.t*3)!==C.bt){C.bt=Math.floor(C.t*3);S.shake=Math.max(S.shake||0,0.08+C.k*0.15);}if(C.t>3.2){C.ph='roar';C.t=0;tkRoar();S.shake=Math.max(S.shake||0,0.9);fxRing(B.head.getWorldPosition(new THREE.Vector3()),0xff9ae8,60,1.0,0.6);}}
+  else if(C.ph==='charge'){C.k=Math.min(1,C.t/3.2);if(Math.floor(C.t*3)!==C.bt){C.bt=Math.floor(C.t*3);S.shake=Math.max(S.shake||0,0.08+C.k*0.15);}if(C.t>3.2){C.ph='roar';C.t=0;tkRoar();S.shake=Math.max(S.shake||0,0.9);fxRing(B.head.getWorldPosition(new THREE.Vector3()),0x9ad8ff,60,1.0,0.05);}}
   else if(C.ph==='roar'){C.k=1;S.shake=Math.max(S.shake||0,0.5*(1-C.t/1.5));if(C.t>1.5){C.ph='fire';C.t=0;tkBeamSnd();const hb=tkBlock(sight,eye);C.hit=hb;C.end=hb?hb.p:P.pos.clone().setY(0.5);C.mouth0=mouth.clone();
-      if(hb){if(!hb.b.cover)tkCollapse(hb.b,true);if(!S.tkTip2&&!S.tkOuch){S.tkTip2=1;setTimeout(()=>{if(S&&S.world==='tokyo')talk([['YOUNG ZERO','It missed you! You hid just in time! Keep running to the portal!']]);},1400);}}
+      if(hb){if(!hb.b.cover)tkCollapse(hb.b,true);if(hdist(hb.p,P.pos)<30)S.white=Math.max(S.white||0,0.3);if(!S.tkTip2&&!S.tkOuch){S.tkTip2=1;setTimeout(()=>{if(S&&S.world==='tokyo')talk([['YOUNG ZERO','It missed you! You hid just in time! Keep running to the portal!']]);},1400);}}
       else{const was=S.lives,wr=S.respawns;hit();if(S.lives<was||S.respawns>wr){S.tkOuch=1;talk([['YOUNG ZERO','It SAW you! Next time get right behind a bus or a truck, or around a corner!']]);}P.vel.add(V3(rnd(-1,1)*6,7,6));}
-      burst(C.end,0xff9ae8,140,26,0.9,1.2,-6,4);burst(C.end,0xffffff,60,14,0.5,0.7,-4,4);for(let i=0;i<5;i++)tkSmoke(C.end.clone().add(V3(rnd(-6,6),rnd(0,8),rnd(-6,6))),rnd(12,20),rnd(3,4.5));S.shake=Math.max(S.shake||0,1.0);}}
-  else if(C.ph==='fire'){C.k=Math.max(0,1-C.t/1.6);const k=C.t<1.25?1:Math.max(0,1-(C.t-1.25)/0.35);tkBeamSet(L.beam,mouth,C.end,k,S.t);if(Math.random()<0.7)burst(C.end,0xff9ae8,6,14,0.7,0.6,-6,4);
+      burst(C.end,0xa8c8ff,140,26,0.9,1.2,-6,4);burst(C.end,0xffffff,60,14,0.5,0.7,-4,4);for(let i=0;i<5;i++)tkSmoke(C.end.clone().add(V3(rnd(-6,6),rnd(0,8),rnd(-6,6))),rnd(12,20),rnd(3,4.5));S.shake=Math.max(S.shake||0,1.0);}}
+  else if(C.ph==='fire'){C.k=Math.max(0,1-C.t/1.6);const k=C.t<1.25?1:Math.max(0,1-(C.t-1.25)/0.35);tkBeamSet(L.beam,mouth,C.end,k,S.t);if(Math.random()<0.7)burst(C.end,0x9ad8ff,6,14,0.7,0.6,-6,4);
     if(C.t>1.6){C.ph='idle';C.t=0;C.next=rnd(9,12.5);C.k=0;tkBeamSet(L.beam,mouth,C.end,0,0);}}
   if(C.ph==='charge'||C.ph==='roar'){const r=tkBlock(sight,eye);S.tkSeen=!r;}else S.tkSeen=false;
   return C.ph==='charge'?C.k:C.ph==='roar'?1:C.ph==='fire'?C.k*0.6:0;}
 function tkMoveAngler(dt,ch){const L=S.L,P=S.P,B=L.angler,g=B.g;const want=V3(Math.sin(S.t*0.06)*50,0,P.pos.z-(205+Math.sin(S.t*0.13)*15));
   let mv=0;if(!ch){const d=V3(want.x-g.position.x,0,want.z-g.position.z),n=d.length();if(n>2){const sp=Math.min(hdist(g.position,P.pos)<170?18:10,n*0.5);g.position.addScaledVector(d.normalize(),sp*dt);mv=Math.min(1,sp/7);}}
   const to=P.pos.clone().sub(g.position);const yaw=Math.atan2(to.x,to.z);let dy=yaw-g.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));g.rotation.y+=dy*Math.min(1,dt*0.6);B.mvS=(B.mvS||0)+(mv-(B.mvS||0))*Math.min(1,dt*2);return B.mvS;}
-function tkStomp(B){for(const Lg of B.legs){if(!Lg.fw)continue;const was=Lg.wasDown;if(Lg.down&&!was){S.shake=Math.max(S.shake||0,0.12);if(Math.random()<0.5)beep(38,0.3,'sine');for(const b of S.L.tk.blds){if(!b.alive)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(Math.hypot(cx-Lg.fw.x,cz-Lg.fw.z)<26&&hdist(V3(cx,0,cz),S.P.pos)>95)tkCollapse(b,b.front);}tkSmoke(Lg.fw.clone().setY(6),26,4,0x6a6570);}Lg.wasDown=Lg.down;}}
+function tkStomp(B){for(const Lg of B.legs){if(!Lg.fw)continue;const was=Lg.wasDown;if(Lg.down&&!was){S.shake=Math.max(S.shake||0,0.12);if(Math.random()<0.5)beep(38,0.3,'sine');for(const b of S.L.tk.blds){if(!b.alive)continue;const cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;if(Math.hypot(cx-Lg.fw.x,cz-Lg.fw.z)<26&&hdist(V3(cx,0,cz),S.P.pos)>95)tkCollapse(b,b.front);}tkSmoke(Lg.fw.clone().setY(6),26,4,0x6a6570);fxRing(Lg.fw.clone().setY(0.6),0x7ab8ff,34,0.9,0.06);}Lg.wasDown=Lg.down;}}
 function tkMoveManta(dt){const L=S.L,P=S.P,M=L.manta,g=M.g;const a=S.t*0.11;const cx=P.pos.x+20,cz=P.pos.z-90;g.position.set(cx+Math.cos(a)*120,160+Math.sin(S.t*0.4)*7,cz+Math.sin(a)*120);
   const fwd=V3(-Math.sin(a),0,Math.cos(a));g.rotation.set(0,Math.atan2(fwd.x,fwd.z),-0.22);}
 function tkLightning(dt){const L=S.L,P=S.P,T=L.tk,M=L.manta;const LT=S.tkL;LT.t+=dt;
@@ -8029,7 +8096,7 @@ function tkLightning(dt){const L=S.L,P=S.P,T=L.tk,M=L.manta;const LT=S.tkL;LT.t+
   if(T.flash>0){T.flash=Math.max(0,T.flash-dt*3);L.hemi.intensity=L.hemiBase+T.flash*1.6;for(const c of T.clouds)c.material.color.setRGB(0.42+T.flash*0.9,0.36+T.flash*0.9,0.48+T.flash*0.9);T.ltL.intensity=T.flash*14;}}
 function updTokyo(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta,T=L.tk;
   if(!S.init){S.init=1;S.stage=0;S.cine=0;startCp();S.lockMove=true;S.tkC={ph:'idle',t:0,next:7,k:0};S.tkL={t:0,next:3.5,warn:null};S.tkSeen=false;S.tkCp=24;
-    B.g.position.set(-250,-130,-60);B.g.rotation.y=1.2;finalPass.uniforms.flashCol.value.set(0.8,0.1,0.1);finalPass.uniforms.flash.value=1;
+    B.g.position.copy(TK.LAND);B.g.visible=false;L.comet.g.position.copy(TK.C0);L.scene.fog.density=0.0019;finalPass.uniforms.flashCol.value.set(0.8,0.1,0.1);finalPass.uniforms.flash.value=1;
     const rf=L.rift=glow(0xff2a20,60,2);rf.position.set(0,46,24);L.scene.add(rf);rf.material.opacity=0;}
   if(finalPass.uniforms.flash.value>0)finalPass.uniforms.flash.value=Math.max(0,finalPass.uniforms.flash.value-dt*0.9);
   if(S.htCardEnd&&S.t>S.htCardEnd){S.htCardEnd=0;htBars(null).querySelector('.htc').classList.remove('on');}
@@ -8038,62 +8105,128 @@ function updTokyo(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta,T=L.tk;
   if(T.ltL.intensity>0&&T.flash<=0)T.ltL.intensity=Math.max(0,T.ltL.intensity-dt*40);
   if(S.stage===0)tkIntro(dt);else if(S.stage===1)tkRun(dt);else if(S.stage===2)tkEnd(dt);
   if(P.tag)P.tag.visible=!S.lockMove;if(S.lockMove)P.vel.set(0,0,0);}
-function tkIntro(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta;S.cine+=dt*0.8;const T=S.cine;
+/* a big name card for each giant, like in a movie */
+function tkName(t,sub,ms){let e=document.getElementById('tkName');if(!e){const b=htBars(null);e=document.createElement('div');e.id='tkName';e.innerHTML='<b></b><span></span>';b.appendChild(e);const st=document.createElement('style');
+    st.textContent='#tkName{position:absolute;left:6%;top:14%;opacity:0;transform:translateX(-28px);transition:opacity .9s,transform .9s;font-family:Bungee,Arial Black,sans-serif;color:#fff;text-shadow:0 0 22px #5aa8ff,0 0 4px #000}#tkName b{display:block;font-size:clamp(26px,6.4vw,64px);font-weight:400;letter-spacing:.05em;line-height:1}#tkName span{display:block;font-family:Georgia,serif;font-size:clamp(11px,2.2vw,18px);letter-spacing:.36em;margin-top:10px;color:#d4e8ff}#tkName.on{opacity:1;transform:none}';document.head.appendChild(st);}
+  e.querySelector('b').textContent=t;e.querySelector('span').textContent=sub||'';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||3200);}
+/* the falling star: the Galaxy Giant arrives as a comet and lands in the bay */
+function tkComet(L){const g=new THREE.Group();L.scene.add(g);const core=glow(0xeaf4ff,90,3.2),halo=glow(0x6a8aff,240,0.9);core.material.fog=false;halo.material.fog=false;g.add(halo);g.add(core);
+  const tm=new THREE.MeshBasicMaterial({color:new THREE.Color(0.9,1.3,2.6),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false});
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(26,520,20,1,true).translate(0,-260,0),tm);tail.castShadow=false;tail.frustumCulled=false;g.add(tail);
+  g.visible=false;return{g,core,halo,tail,tm};}
+function tkFlash(dt){const L=S.L;if(L.tk.flash>0){L.tk.flash=Math.max(0,L.tk.flash-dt*3);L.hemi.intensity=L.hemiBase+L.tk.flash*1.6;for(const c of L.tk.clouds)c.material.color.setRGB(0.42+L.tk.flash*0.9,0.36+L.tk.flash*0.9,0.48+L.tk.flash*0.9);}}
+function tkIntro(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta,C=L.comet;S.cine+=dt*0.8;const T=S.cine;const LAND=TK.LAND;
   // you fall out of a red rift in the sky
   if(T<2.6){const k=sm(T/2.4);P.pos.set(0,44*(1-k),24);L.rift.material.opacity=Math.min(1,T*2)*(1-sm((T-1.8)/0.8));if(P.rig){P.rig.g.position.copy(P.pos);P.rig.g.rotation.set(-0.6*(1-k),Math.PI,0);animRig(P.rig,S.t,0,1);}}
   else{if(!S.tkLand){S.tkLand=1;P.pos.set(0,0,24);P.yaw=Math.PI;S.shake=0.5;boomSnd();burst(V3(0,0.4,24),0xc8c0b0,50,8,0.5,1,-2,1);for(let i=0;i<5;i++)tkSmoke(V3(rnd(-2,2),0.8,24+rnd(-2,2)),3.5,1.6);L.rift.material.opacity=0;}
-    if(P.rig){P.rig.g.position.copy(P.pos);const lk=T>9.5&&T<16?B.g.position.clone().sub(P.pos):T>16&&T<20?M.g.position.clone().sub(P.pos):V3(0,0,-1);P.rig.g.rotation.set(0,Math.atan2(lk.x,lk.z),0);animRig(P.rig,S.t,0);}}
-  // the Neon Serpent Dragon rises out of the bay
-  const rise=T<8.5?0:sm((T-8.5)/5.5),stp=sm((T-12.6)/2);if(T<21)B.g.position.set(-250+rise*40+stp*60,-130*(1-rise),-60+stp*35);else B.g.position.set(-30,0,-160);B.g.rotation.y=T<21?Math.atan2(250-rise*40-stp*60,84-stp*35):Math.atan2(30,184);const ro=T>13.8&&T<17.4?Math.min(1,(T-13.8)/0.5)*(T<16.9?1:1-(T-16.9)/0.5):0;
-  B.pose(dt,{mv:T>8.5&&T<14.6?0.45:0,roar:ro,charge:ro*0.12,look:P.pos.clone().setY(1)});
-  if(T>8.5&&T<14&&Math.random()<0.9){const b0=B.hip.getWorldPosition(new THREE.Vector3());for(let i=0;i<3;i++)emit({x:b0.x+rnd(-30,30),y:b0.y-rnd(0,20),z:b0.z+rnd(-30,30),vx:0,vy:-8,vz:0,life:2,max:2,r:0.5,g:0.8,b:1.1,size:rnd(1.5,3),grav:-20,drag:0});}
-  if(T>8.5&&!S.tkWave){S.tkWave=1;S.shake=0.4;beep(40,3,'sine',30);}
-  if(T>13.8&&!S.tkRo1){S.tkRo1=1;tkRoar();S.shake=1.0;fxRing(B.head.getWorldPosition(new THREE.Vector3()),0xff9ae8,80,1.2,0.8);}
+    if(P.rig){P.rig.g.position.copy(P.pos);const tg=T<11.4?C.g.position:T<18.6?B.g.position:T<22.2?M.g.position:V3(0,0,-100);const lk=tg.clone().sub(P.pos);P.rig.g.rotation.set(0,Math.atan2(lk.x,lk.z),0);animRig(P.rig,S.t,0);}}
+  // a star in the sky gets bigger and bigger, then falls into the bay
+  const c1=LAND.clone().setY(6);
+  if(T>7.6&&T<11.4){const k=T<9.2?0.035*(T-7.6)/1.6:0.035+0.965*Math.pow((T-9.2)/2.2,2);C.g.visible=true;C.g.position.copy(TK.C0).lerp(c1,k);
+    const tw=sm((T-7.6)/1.2);C.core.scale.setScalar(40+tw*70+k*20);C.halo.scale.setScalar(80+tw*170+k*40);C.tm.opacity=0.55*sm((T-9.1)/0.4);C.tail.quaternion.setFromUnitVectors(V3(0,1,0),c1.clone().sub(TK.C0).normalize());
+    if(T>9.2){const p=C.g.position;for(let i=0;i<6;i++)emit({x:p.x+rnd(-6,6),y:p.y+rnd(-6,6),z:p.z+rnd(-6,6),vx:rnd(-4,4),vy:rnd(-4,4),vz:rnd(-4,4),life:1.3,max:1.3,r:rnd(0.8,1.6),g:rnd(1.2,1.8),b:2.8,size:rnd(5,11),grav:0,drag:0});
+      if(!S.tkWhoosh){S.tkWhoosh=1;beep(1400,2.2,'sawtooth',120);beep(700,2.4,'sine',60);}}}
+  // the crash: a white flash, a huge splash and rings of light
+  if(T>=11.4&&!S.tkImp){S.tkImp=1;C.g.visible=false;B.g.visible=true;S.white=1;boomSnd();setTimeout(boomSnd,180);beep(32,3.2,'sine',18);S.shake=1.5;L.tk.flash=1;
+    const lp=LAND.clone().setY(1);fxRing(lp,0x9ad8ff,230,1.8,0.015);fxRing(lp,0xffffff,130,1.1,0.03);fxRing(lp.clone().setY(30),0xc8a0ff,170,1.5,0.02);
+    // it lands right in the big street: nearby buildings fall, cars and buses fly
+    for(const b of L.tk.blds)if(b.alive&&b.front&&hdist(V3((b.x0+b.x1)/2,0,(b.z0+b.z1)/2),LAND)<42)tkCollapse(b,true);
+    for(const q of L.tk.cars)if(!q.flown&&hdist(q.g.position,LAND)<40){q.flown=1;tkFling(q.g,V3(q.g.position.x-LAND.x,0,q.g.position.z-LAND.z).normalize().multiplyScalar(rnd(10,16)).setY(rnd(16,26)),V3(rnd(-3,3),rnd(-2,2),rnd(-5,5)));}
+    for(const cv of L.tk.covers)if(cv.alive&&hdist(V3((cv.x0+cv.x1)/2,0,(cv.z0+cv.z1)/2),LAND)<22){cv.alive=false;const i=L.colliders.indexOf(cv.col);if(i>=0)L.colliders.splice(i,1);if(cv.g)tkFling(cv.g,V3(rnd(-12,12),rnd(18,28),rnd(-8,8)),V3(rnd(-3,3),rnd(-3,3),rnd(-3,3)));}
+    {const cr=add(L.scene,new THREE.CircleGeometry(24,40),L.tk.scorch,LAND.x,0.04,LAND.z,1,1,1,-Math.PI/2);cr.castShadow=false;}
+    for(let i=0;i<170;i++)emit({x:LAND.x+rnd(-22,22),y:2,z:LAND.z+rnd(-22,22),vx:rnd(-16,16),vy:rnd(40,100),vz:rnd(-16,16),life:3.2,max:3.2,r:1.5,g:1.9,b:2.5,size:rnd(2.5,6.5),grav:-38,drag:0.15});
+    burst(lp,0xbfe8ff,160,46,2.2,1.8,-18,3);for(let i=0;i<9;i++)tkSmoke(LAND.clone().add(V3(rnd(-40,40),rnd(4,30),rnd(-40,40))),rnd(40,70),rnd(5,7),0x8a90a8);}
+  // the Galaxy Giant stands up out of the water, its stars switch on one by one, then it roars and walks into the city
+  const rise=sm((T-12.4)/2.6),walk=sm((T-19)/3);if(T<11.4)B.g.visible=false;
+  B.g.position.copy(LAND).lerp(TK.START,walk);{const to=P.pos.clone().sub(B.g.position);const ty=walk>0.02&&walk<0.97?Math.atan2(TK.START.x-LAND.x,TK.START.z-LAND.z):Math.atan2(to.x,to.z);if(T<12)B.g.rotation.y=ty;else{let d=ty-B.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));B.g.rotation.y+=d*Math.min(1,dt*1.8);}}
+  const ro=T>15.4&&T<18.4?Math.min(1,(T-15.4)/0.45)*(T<17.9?1:1-(T-17.9)/0.5):0;
+  B.pose(dt,{mv:walk>0.01&&walk<0.99?0.7:0,rise,roar:ro,charge:ro*0.15,look:T<18.6?P.pos.clone().setY(1):M.g.position,lit:sm((T-12.8)/2.4),dust:T>15});
+  if(T>11.6&&T<15.2&&Math.random()<0.9){const b0=B.hip.getWorldPosition(new THREE.Vector3());for(let i=0;i<3;i++)emit({x:b0.x+rnd(-26,26),y:b0.y+rnd(-10,40),z:b0.z+rnd(-20,20),vx:0,vy:-8,vz:0,life:2,max:2,r:0.5,g:0.8,b:1.1,size:rnd(1.5,3),grav:-20,drag:0});}
+  if(T>12.4&&!S.tkUp){S.tkUp=1;beep(40,3,'sine',30);S.shake=0.4;}
+  if(T>14.6&&!S.tkN1){S.tkN1=1;tkName('THE GALAXY GIANT','IT FELL FROM THE STARS',3400);}
+  if(T>15.4&&!S.tkRo1){S.tkRo1=1;tkRoar();S.shake=1.1;fxRing(B.g.position.clone().setY(1),0x9ad8ff,120,1.4,0.03);}
   // the Storm Eagle glides out of the clouds
-  {const k=sm((T-16.6)/5);M.g.position.set(30-k*24,205-k*90,-300+k*215);M.g.rotation.set(-0.12*k,0.15,0.1);}
-  if(T>18.2&&!S.tkLtA){S.tkLtA=1;const a=M.tipPos(-1,new THREE.Vector3());tkBolt(a,V3(-40,30,-120));thunderSnd();L.tk.flash=1;}if(T>19.4&&!S.tkLtB){S.tkLtB=1;const a=M.tipPos(1,new THREE.Vector3());tkBolt(a,V3(30,40,-160));thunderSnd();L.tk.flash=1;}
-  if(L.tk.flash>0){L.tk.flash=Math.max(0,L.tk.flash-dt*3);L.hemi.intensity=L.hemiBase+L.tk.flash*1.6;for(const c of L.tk.clouds)c.material.color.setRGB(0.42+L.tk.flash*0.9,0.36+L.tk.flash*0.9,0.48+L.tk.flash*0.9);}
-  gwSay('tk0',T,[[2.8,'{N}','Whoa! Where am I?!'],[4.6,'{N}','Tokyo?! Where is everybody? Where are Lily and Doom?'],[6.8,'MASKED ONE','Your friends are mine now. But YOU get to play a little game.'],[9.6,'MASKED ONE','Meet my first pet. It sleeps at the bottom of the bay.'],[12.0,'{N}','Something is coming out of the BAY!'],
-    [17.4,'MASKED ONE','And my second pet lives in the storm.'],[20.6,'MASKED ONE','They LOVE hide and seek. Ready or not… here they come!'],[23.4,'YOUNG ZERO','{N}! It is me, Zero! I opened a portal at the end of the big street. HIDE and RUN!']]);
-  const hp=B.head.getWorldPosition(new THREE.Vector3()),ry=B.g.rotation.y,fw=V3(Math.sin(ry),0,Math.cos(ry)),rt=V3(Math.cos(ry),0,-Math.sin(ry));
-  htShot(T,[[0,2.8,V3(5,6,40),V3(4,3,36),V3(0,40,24),V3(0,4,24),false],[2.8,6.6,V3(2.5,1.2,14),V3(3.2,1.6,12),V3(0,1.3,24),V3(0,2.2,24),false],[6.6,9.6,V3(-3,2,30),V3(-2,2.5,28),V3(-60,30,-40),V3(-120,50,-60),false],
-    [9.6,13.8,V3(-2,1.6,28),V3(-1,1.4,27),hp.clone().setY(hp.y*0.6),hp.clone(),false],[13.8,17.4,V3(-24,4,16),V3(-30,2.2,11),hp.clone(),hp.clone().add(V3(0,8,0)),true],
-    [17.4,21,V3(3,1.4,28),V3(2.5,1.2,27),M.g.position.clone().add(V3(0,-6,0)),M.g.position.clone().add(V3(0,-10,10)),false],[21,26.4,V3(1.5,2.6,32),V3(1,2.2,30),V3(0,10,-60),V3(-20,60,-160),false]]);
-  if(T>26.4&&!S.tkGo){S.tkGo=1;S.stage=1;B.g.position.set(-30,0,-160);S.cam=null;S.lockMove=false;camYaw=0;placeCamera(1,true);dofSet(false,5);htCard('TITANS OF TOKYO','HIDE BEHIND BUSES, TRUCKS AND CORNERS · REACH THE PORTAL',2600);toast('WHEN IT GLOWS: CROUCH BEHIND A BUS, A TRUCK OR RUBBLE! RUN TO THE PORTAL!',4200);}}
-function tkRun(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta;txGuide(dt,V3(0,0,Math.max(TK.PORTAL+2,P.pos.z-12)));
+  {const k=sm((T-18.6)/5);M.g.position.set(30-k*24,205-k*90,-300+k*215);M.g.rotation.set(-0.12*k,0.15,0.1);}
+  if(T>20&&!S.tkLtA){S.tkLtA=1;const a=M.tipPos(-1,new THREE.Vector3());tkBolt(a,V3(-40,30,-120));thunderSnd();L.tk.flash=1;}if(T>21.2&&!S.tkLtB){S.tkLtB=1;const a=M.tipPos(1,new THREE.Vector3());tkBolt(a,V3(30,40,-160));thunderSnd();L.tk.flash=1;}
+  if(T>20.2&&!S.tkN2){S.tkN2=1;tkName('THE STORM EAGLE','IT LIVES IN THE STORM',3000);}
+  tkFlash(dt);L.scene.fog.density=T<22.2?0.0019:0.0019+0.0009*sm((T-22.2)/4);
+  gwSay('tk0',T,[[2.8,'{N}','Whoa! Where am I?!'],[4.6,'{N}','Tokyo?! Where is everybody? Where are Lily and Doom?'],[6.8,'MASKED ONE','Your friends are mine now. But YOU get to play a little game.'],[8.6,'{N}','Wait… why is that star getting BIGGER?'],
+    [9.8,'MASKED ONE','Meet my first pet. It fell from the stars.'],[12.6,'{N}','It crashed into the city! And it is getting UP!'],[18.6,'MASKED ONE','And my second pet lives in the storm.'],[22.4,'MASKED ONE','They LOVE hide and seek. Ready or not… here they come!'],[25,'YOUNG ZERO','{N}! It is me, Zero! I opened a portal at the end of the big street. HIDE and RUN!']]);
+  const hp=B.head.getWorldPosition(new THREE.Vector3()),hip=B.hip.getWorldPosition(new THREE.Vector3()),cp=C.g.position.clone(),mp=M.g.position.clone();
+  htShot(T,[[0,2.8,V3(5,6,40),V3(4,3,36),V3(0,40,24),V3(0,4,24),false],[2.8,6.6,V3(2.5,1.2,14),V3(3.2,1.6,12),V3(0,1.3,24),V3(0,2.2,24),false],
+    [6.6,9.2,V3(3,1.5,31),V3(2.2,1.7,29.5),cp,cp,false],[9.2,11.4,V3(6,2.5,20),V3(5,3,17),cp,cp,false],
+    [11.4,15.4,V3(-2.5,2.2,20),V3(-3.5,1.8,15),hip,hp,false],
+    [15.4,18.6,V3(LAND.x+55,100,LAND.z+85),V3(LAND.x+46,104,LAND.z+74),hp,hp.clone().add(V3(0,6,0)),true],
+    [18.6,22.2,V3(3,1.4,28),V3(2.5,1.2,27),mp.clone().add(V3(0,-6,0)),mp.clone().add(V3(0,-10,10)),false],
+    [22.2,28,V3(1.5,2.6,32),V3(1,2.2,30),V3(0,10,-60),V3(-5,70,-190),false]]);
+  if(T>28&&!S.tkGo){S.tkGo=1;S.stage=1;B.g.position.copy(TK.START);L.scene.fog.density=0.0028;S.cam=null;S.lockMove=false;camYaw=0;placeCamera(1,true);dofSet(false,5);htCard('TITANS OF TOKYO','HIDE BEHIND BUSES, TRUCKS AND CORNERS · REACH THE PORTAL',2600);toast('WHEN IT GLOWS: CROUCH BEHIND A BUS, A TRUCK OR RUBBLE! RUN TO THE PORTAL!',4200);}}
+/* halfway: the eagle zaps the giant's ring, the giant roars back at it and smashes a building. While the two titans argue, you run. */
+function tkMidCut(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta,X=S.tkMid;X.t+=dt*0.8;const T=X.t;
+  if(!X.g0){S.lockMove=true;S.cam=null;L.lookLift=0;L.raysPos=null;L.raysK=0;B.g.position.set(clamp(B.g.position.x,-40,40),0,Math.min(B.g.position.z,P.pos.z-190));B.g.rotation.y=Math.atan2(P.pos.x-B.g.position.x,P.pos.z-B.g.position.z);X.g0=B.g.position.clone();const ry=B.g.rotation.y;X.fw=V3(Math.sin(ry),0,Math.cos(ry));X.rt=V3(Math.cos(ry),0,-Math.sin(ry));X.p0=P.pos.clone();
+    const aim=X.g0.clone().addScaledVector(X.fw,45).addScaledVector(X.rt,18);let bd=1e9;X.b=null;for(const b of L.tk.blds){if(!b.alive||!b.front)continue;const c=V3((b.x0+b.x1)/2,0,(b.z0+b.z1)/2),d=hdist(c,aim);if(d<bd&&hdist(c,P.pos)>95){bd=d;X.b=b;}}
+    X.tc=X.b?V3((X.b.x0+X.b.x1)/2,0,(X.b.z0+X.b.z1)/2):aim.clone();if(L.tk.ring){L.tk.ring.material.opacity=0;L.tk.rg.material.opacity=0;}S.tkL.warn=null;}
+  // the eagle flies past the giant's head and zaps its ring
+  const ea=X.g0.clone().addScaledVector(X.rt,-170).addScaledVector(X.fw,25).setY(135),eb=X.g0.clone().addScaledVector(X.rt,170).addScaledVector(X.fw,25).setY(118);
+  if(T<2.8){M.g.position.copy(ea).lerp(eb,sm(T/2.8));}else M.g.position.copy(eb).addScaledVector(X.rt,(T-2.8)*60).setY(118+(T-2.8)*20);
+  {const d=eb.clone().sub(ea);M.g.rotation.set(0,Math.atan2(d.x,d.z),-0.3);}M.pose(0,{charge:T>0.7&&T<1.4?(T-0.7)/0.7:0});
+  const hp=B.head.getWorldPosition(new THREE.Vector3());
+  if(T>1.4&&!X.zap){X.zap=1;const a=M.tipPos(-1,new THREE.Vector3());tkBolt(a,hp.clone().add(V3(0,4,0)));thunderSnd();L.tk.flash=1;burst(hp,0xbfe8ff,90,20,0.9,0.9,-4,4);fxRing(hp,0x9ae0ff,40,0.7,0.07);}
+  // the giant roars at the eagle, lifts its fist and smashes a building
+  const ro=T>2.5&&T<4.1?Math.min(1,(T-2.5)/0.35)*(T<3.7?1:1-(T-3.7)/0.4):0;
+  const sl=T<4.1?0:T<4.9?(T-4.1)/0.8:T<5.15?1+(T-4.9)/0.25:T<6.2?2:Math.min(3,2+(T-6.2)/0.7);
+  B.pose(dt,{mv:0,roar:ro,slam:sl,look:T<4.1?M.g.position:X.tc.clone().setY(10)});
+  if(T>2.5&&!X.ro){X.ro=1;tkRoar();S.shake=0.8;fxRing(X.g0.clone().setY(1),0x9ad8ff,100,1.2,0.04);}
+  if(T>5.15&&!X.hit){X.hit=1;if(X.b)tkCollapse(X.b,true);boomSnd();S.shake=0.8;const fp=B.arm[1].hn.getWorldPosition(new THREE.Vector3());burst(fp,0x9ad8ff,120,30,1.6,1.2,-10,3);fxRing(X.tc.clone().setY(2),0x9ad8ff,90,1.2,0.04);for(let i=0;i<5;i++)tkSmoke(X.tc.clone().add(V3(rnd(-12,12),rnd(4,24),rnd(-12,12))),rnd(24,40),rnd(4,6));}
+  if(P.rig){P.rig.g.position.copy(P.pos);const lk=B.g.position.clone().sub(P.pos);P.rig.g.rotation.set(0,Math.atan2(lk.x,lk.z),0);animRig(P.rig,S.t,0);}
+  tkFlash(dt);
+  gwSay('tkm',T,[[0.3,'{N}','Huh? The eagle is going after the GIANT!'],[2.7,'YOUNG ZERO','They are fighting each other! Those two do not like sharing.'],[5.5,'YOUNG ZERO','Halfway there! RUN while they argue!']]);
+  const p=X.p0;
+  htShot(T,[[0,2.6,p.clone().add(V3(2.2,1.5,5.5)),p.clone().add(V3(1.6,1.8,4.6)),hp,M.g.position.clone(),false],
+    [2.6,4.1,X.g0.clone().addScaledVector(X.fw,120).addScaledVector(X.rt,-30).setY(100),X.g0.clone().addScaledVector(X.fw,104).addScaledVector(X.rt,-24).setY(104),hp,hp.clone().add(V3(0,6,0)),true],
+    [4.1,5.8,V3(-Math.sign(X.tc.x||1)*14,26,X.tc.z+80),V3(-Math.sign(X.tc.x||1)*16,22,X.tc.z+70),X.tc.clone().setY(70),X.tc.clone().setY(24),false],
+    [5.8,7,p.clone().add(V3(1.8,2.3,4.2)),p.clone().add(V3(1.4,2.1,3.4)),V3(p.x,6,p.z-50),V3(p.x*0.5,5,p.z-80),false]]);
+  if(T>7&&!X.done){X.done=1;S.tkMid=null;S.tkMidDone=1;S.lockMove=false;S.cam=null;camYaw=0;placeCamera(1,true);dofSet(false,5);const C=S.tkC;C.ph='idle';C.t=0;C.next=6;C.k=0;S.tkL.t=0;S.tkL.next=4;}}
+function tkRun(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta;
+  if(S.tkMid){tkMidCut(dt);return;}
+  txGuide(dt,V3(0,0,Math.max(TK.PORTAL+2,P.pos.z-12)));
   const ch=tkCycle(dt);const mv=tkMoveAngler(dt,ch>0);B.pose(dt,{mv,charge:S.tkC.ph==='charge'?S.tkC.k:S.tkC.ph==='roar'?0.6:0,roar:S.tkC.ph==='roar'?Math.min(1,S.tkC.t/0.35)*(S.tkC.t<1.2?1:1-(S.tkC.t-1.2)/0.3):0,look:P.pos.clone().setY(1)});tkStomp(B);
-  if(S.tkC.ph==='charge'){L.raysPos=B.mouth.getWorldPosition(new THREE.Vector3());L.raysK=S.tkC.k*1.2;L.raysTint=[1,0.6,0.95];}else{L.raysPos=null;L.raysK=0;}
+  if(S.tkC.ph==='charge'){L.raysPos=B.mouth.getWorldPosition(new THREE.Vector3());L.raysK=S.tkC.k*1.2;L.raysTint=[0.75,0.85,1];}else{L.raysPos=null;L.raysK=0;}
+  // the whole city gets darker while it charges
+  {const dk=S.tkC.ph==='charge'?S.tkC.k:S.tkC.ph==='roar'?1:0;if(L.tk.flash<=0)L.hemi.intensity=L.hemiBase*(1-0.38*dk);}
   {const want=S.tkC.ph==='idle'?2.2:5;L.lookLift=(L.lookLift||0)+(want-(L.lookLift||0))*Math.min(1,dt*1.6);}
   tkMoveManta(dt);if(S.tkC.ph!=='fire')tkLightning(dt);
   // a building ahead falls when the monster stomps
   S.tkFall=(S.tkFall===undefined?14:S.tkFall)-dt;if(S.tkFall<=0){S.tkFall=rnd(13,19);const c=L.tk.blds.filter(b=>b.alive&&b.front&&(b.z0+b.z1)/2<P.pos.z-45&&(b.z0+b.z1)/2>P.pos.z-110);if(c.length){tkCollapse(c[(Math.random()*c.length)|0],true);if(!S.tkFallTip){S.tkFallTip=1;talk([['{N}','The buildings are falling down! I need to find a new place to hide!']]);}}}
-  // checkpoints at every crossing
-  for(let k=0;k<10;k++){const z=-30-40*k;if(P.pos.z<z&&S.tkCp>z){S.tkCp=z;S.cp.pos.set(0,0,z);if(k===4)talk([['YOUNG ZERO','Halfway there! I can see you from the portal!']]);}}
-  if(P.pos.z<TK.PORTAL+16){S.stage=2;S.cine=0;S.lockMove=true;S.cam=null;L.lookLift=0;L.raysPos=null;L.raysK=0;if(L.tk.ring){L.tk.ring.material.opacity=0;L.tk.rg.material.opacity=0;}}}
+  // checkpoints at every crossing; at the halfway crossing the two titans start a fight (a short movie)
+  for(let k=0;k<10;k++){const z=-30-40*k;if(P.pos.z<z&&S.tkCp>z){S.tkCp=z;S.cp.pos.set(0,0,z);if(k===4)S.tkMidWant=1;}}
+  if(S.tkMidWant&&!S.tkMidDone&&S.tkC.ph==='idle'&&!S.tkL.warn&&P.pos.z>TK.PORTAL+60){S.tkMidWant=0;S.tkMid={t:0};return;}
+  if(P.pos.z<TK.PORTAL+16){S.stage=2;S.cine=0;S.lockMove=true;S.cam=null;L.lookLift=0;L.raysPos=null;L.raysK=0;L.hemi.intensity=L.hemiBase;if(L.tk.ring){L.tk.ring.material.opacity=0;L.tk.rg.material.opacity=0;}}}
 function tkEnd(dt){const P=S.P,L=S.L,B=L.angler,M=L.manta;S.cine+=dt*0.8;const T=S.cine;const Z=TK.PORTAL;
-  if(T<0.05){B.g.position.set(-10,0,Z-190);B.g.rotation.y=0.05;S.tkE={};if(L.guide3)L.guide3.g.visible=false;}
+  if(!S.tkE){B.g.position.set(-10,0,Z-190);B.g.rotation.y=0.05;S.tkE={};L.scene.fog.density=0.0019;if(L.guide3)L.guide3.g.visible=false;}
   const E=S.tkE;
   // run to the portal
   if(T<3.2){if(P.rig){const m=vlWalkTo(P.rig.g,V3(0,0,Z+5),6,dt);P.pos.copy(P.rig.g.position);P.rig.g.rotation.y=Math.PI;animRig(P.rig,S.t,m?1:0);}}
   else if(T<8.6){if(P.rig){P.rig.g.position.copy(P.pos);const to=B.g.position.clone().sub(P.pos);P.rig.g.rotation.y=Math.atan2(to.x,to.z);animRig(P.rig,S.t,0);}}
   else if(T<9.6){if(P.rig){const k=sm((T-8.6)/1);P.rig.g.position.set(0,k*4.2,Z+5-k*5);P.rig.g.rotation.y=Math.PI;P.rig.g.scale.setScalar(Math.max(0.02,1-k*0.95));animRig(P.rig,S.t,1);}}
-  else if(P.rig&&P.rig.g.visible){P.rig.g.visible=false;finalPass.uniforms.flashCol.value.set(1,1,1);finalPass.uniforms.flash.value=1;beep(520,0.6,'sine',1560);}
-  const ro=T>3.6&&T<6?Math.min(1,(T-3.6)/0.4)*(T<5.6?1:1-(T-5.6)/0.4):0;const chg=T>6&&T<9.8?Math.min(1,(T-6)/3):0;
-  B.pose(dt,{mv:T<3.6?0.6:0,roar:ro,charge:chg,look:V3(0,4,Z)});if(T<3.6)B.g.position.z+=dt*9;
-  if(T>3.6&&!E.ro){E.ro=1;tkRoar();S.shake=1.1;fxRing(B.head.getWorldPosition(new THREE.Vector3()),0xff9ae8,90,1.2,0.8);}
+  else if(P.rig&&P.rig.g.visible){P.rig.g.visible=false;S.white=0.7;beep(520,0.6,'sine',1560);}
+  // it roars, charges and reaches out for you; after you are gone it roars at the sky
+  const ro=T>3.6&&T<6?Math.min(1,(T-3.6)/0.4)*(T<5.6?1:1-(T-5.6)/0.4):T>12.2&&T<14.4?Math.min(1,(T-12.2)/0.4)*(T<14?1:1-(T-14)/0.4):0;const chg=T>6&&T<9.8?Math.min(1,(T-6)/3):0;const rc=T>8.4&&T<10.6?sm((T-8.4)/0.8)*(1-sm((T-10)/0.6)):0;
+  B.pose(dt,{mv:T<3.6?0.6:0,roar:ro,charge:chg,reach:rc,look:T<12?V3(0,4,Z):V3(0,260,Z-150)});if(T<3.6)B.g.position.z+=dt*9;
+  if(T>3.6&&!E.ro){E.ro=1;tkRoar();S.shake=1.1;fxRing(B.g.position.clone().setY(1),0x9ad8ff,100,1.2,0.04);}
+  if(T>12.2&&!E.ro2){E.ro2=1;tkRoar();fxRing(B.g.position.clone().setY(1),0xc8a0ff,110,1.3,0.04);}
   if(T>6&&!E.ch){E.ch=1;tkChargeSnd();}
-  // the manta joins in
+  // the eagle joins in
   M.g.position.set(60-T*6,120,Z-30);M.g.rotation.set(0,-Math.PI/2,0.2);M.pose(0,{charge:T>6.4&&T<9?1:0});
   for(const[k,tt,x,z] of[[1,6.8,9,Z+12],[2,7.7,-10,Z+2],[3,8.5,6,Z-6]])if(T>tt&&!E['l'+k]){E['l'+k]=1;const a=M.tipPos(k%2?1:-1,new THREE.Vector3());tkBolt(a,V3(x,0,z));thunderSnd();L.tk.flash=1;burst(V3(x,0.6,z),0xbfe8ff,60,14,0.5,0.8,-8,4);S.shake=Math.max(S.shake||0,0.5);}
-  if(L.tk.flash>0){L.tk.flash=Math.max(0,L.tk.flash-dt*3);L.hemi.intensity=L.hemiBase+L.tk.flash*1.6;for(const c of L.tk.clouds)c.material.color.setRGB(0.42+L.tk.flash*0.9,0.36+L.tk.flash*0.9,0.48+L.tk.flash*0.9);}
+  tkFlash(dt);
   // the beam hits the portal just after you jump in
   const mouth=B.mouth.getWorldPosition(new THREE.Vector3());
   if(T>9.8&&!E.fire){E.fire=1;tkBeamSnd();S.shake=1.2;}
-  if(E.fire){const k=T<11.4?1:Math.max(0,1-(T-11.4)/0.5);tkBeamSet(L.beam,mouth,V3(0,4.6,Z),k,S.t);if(T>10&&!E.boom){E.boom=1;burst(V3(0,4.6,Z),0xff9ae8,160,30,1,1.4,-4,4);burst(V3(0,4.6,Z),0xffd88a,90,20,0.7,1,-4,4);L.portal.g.visible=false;for(let i=0;i<6;i++)tkSmoke(V3(rnd(-8,8),rnd(2,10),Z+rnd(-6,6)),rnd(14,22),4);}}
+  if(E.fire){const k=T<11.4?1:Math.max(0,1-(T-11.4)/0.5);tkBeamSet(L.beam,mouth,V3(0,4.6,Z),k,S.t);if(T>10&&!E.boom){E.boom=1;burst(V3(0,4.6,Z),0x9ad8ff,160,30,1,1.4,-4,4);burst(V3(0,4.6,Z),0xffe8c0,90,20,0.7,1,-4,4);L.portal.g.visible=false;for(let i=0;i<6;i++)tkSmoke(V3(rnd(-8,8),rnd(2,10),Z+rnd(-6,6)),rnd(14,22),4);}}
   gwSay('tk1',T,[[0.4,'YOUNG ZERO','THE PORTAL! Run, run, RUN!'],[3.8,'{N}','It is right THERE!'],[6.2,'YOUNG ZERO','It is charging again! JUMP IN! NOW!'],[10.6,'YOUNG ZERO','Got you! Hold on tight!']]);
-  const hp=B.head.getWorldPosition(new THREE.Vector3());
-  htShot(T,[[0,3.2,V3(3,2.2,Z+22),V3(2.2,2,Z+14),V3(0,2,Z),V3(0,3,Z),false],[3.2,6,V3(3,1.0,Z+16),V3(4,0.8,Z+14),V3(0,6,Z),hp.clone(),false],[6,8.6,V3(40,32,Z-40),V3(34,30,Z-50),hp.clone(),hp.clone(),true],
-    [8.6,10,V3(5,2.4,Z+12),V3(4,2.2,Z+10),V3(0,3.5,Z),V3(0,4.6,Z),false],[10,14,V3(18,10,Z+40),V3(22,14,Z+50),V3(0,6,Z),V3(-40,40,Z-30),false]]);
+  const hp=B.head.getWorldPosition(new THREE.Vector3()),gp=B.g.position;
+  htShot(T,[[0,3.2,V3(3,2.2,Z+22),V3(2.2,2,Z+14),V3(0,2,Z),V3(0,3,Z),false],[3.2,6,V3(6,3,Z+30),V3(7,2.5,Z+26),V3(0,30,Z-60),hp.clone(),false],[6,8.6,gp.clone().add(V3(46,76,64)),gp.clone().add(V3(38,80,54)),hp.clone(),hp.clone(),true],
+    [8.6,10,V3(5,2.4,Z+12),V3(4,2.2,Z+10),V3(0,3.5,Z),V3(0,4.6,Z),false],[10,10.8,V3(5,2.4,Z+12),V3(4.5,2.6,Z+14),V3(0,4.6,Z),V3(0,5,Z),false],[10.8,14.6,V3(14,2,Z-30),V3(16,1.6,Z-40),hp.clone().add(V3(0,-30,0)),hp.clone(),false]]);
   if(T>11.2&&!E.card){E.card=1;htCard('YOU ESCAPED TOKYO','… BUT WHERE DOES THE PORTAL LEAD?',4000);}
   if(T>14.6&&!S.fin){S.fin=1;S.cam=null;running=false;if(P.rig){P.rig.g.scale.setScalar(1);}finish(true);}}
 function tkObj(){if(S.stage!==1)return '';const P=S.P,C=S.tkC;if(C&&(C.ph==='charge'||C.ph==='roar'))return S.tkSeen?'⚠ IT IS CHARGING! Crouch behind a bus, truck or rubble · IT SEES YOU':'⚠ IT IS CHARGING! Stay right there · HIDDEN ✓';

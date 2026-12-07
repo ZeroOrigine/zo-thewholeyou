@@ -2,6 +2,14 @@
 
 Newest first. One entry per session that changed the product.
 
+## 2026-12-07  v73: the Galaxy Giant and a more cinematic Tokyo chapter (Cowork session)
+
+- Founder asked again for Godzilla, Mechagodzilla and Ghidorah shapes; declined (company characters). He asked for non-animal options and picked the Galaxy Giant; the Storm Eagle stays. tkSerpent removed.
+- Galaxy Giant (tkGalaxy): a 110 m giant made of night sky. Custom body shader shows deep space inside the body (stars stay still as it moves) plus a blue/violet rim. Twinkling constellation on its body, spiral galaxy turning in its chest, ring with three moons around its head, crystal crown and floating crystals over the shoulders, glowing eyes, mouth opens to a glow (no teeth). Poses: walk, roar, charge (stars swirl into its mouth), landing crouch, fist smash, reach. Starlight beam (cyan to violet) with sparkles.
+- Cinematic: new intro (a star grows, falls as a comet down the big street, white flash, nearby buildings fall, cars and buses fly, the giant rises from a landing pose, roars), movie name cards for both giants, halfway movie (eagle zaps the giant's ring, the giant roars back and smashes a building, then you run), city darkens while it charges, end scene with reach and a final roar, less fog in the movie parts.
+- Fixes found while testing: expanding light rings had huge tube thickness (screen went white); finalPass.flash is overwritten every frame, so flashes now use S.white; the beam's landing glow shrinks near the camera.
+- sw.js VERSION twy-v73. Tests (SwiftShader): full chapter run 0 page errors; behind a bus the beam hits the cover; in the open it hits the player (lives 6 to 5); halfway movie hands control back; result screen appears.
+
 ## 2026-12-05  v72: the beam monster is now the Neon Serpent Dragon (Cowork session)
 
 - Founder asked again for Godzilla himself ("I don't care if it belongs to a company"); declined again, offered more original options; he picked the Neon Serpent Dragon and kept the Storm Eagle. The Crystal Golem code was removed.
